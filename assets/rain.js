@@ -9,7 +9,7 @@
   document.body.appendChild(canvas);
   var ctx=canvas.getContext("2d",{alpha:true});
   if(!ctx)return;
-  var drops=[],w=0,h=0,dpr=1,raf=0,last=0;
+  var drops=[],splashParticles=[],w=0,h=0,dpr=1,raf=0,last=0,splashClock=0;
   function rand(a,b){return a+Math.random()*(b-a)}
   function edgePoint(){
     var side=Math.random(),x,y;
@@ -37,27 +37,51 @@
     if(time-last<24){raf=requestAnimationFrame(frame);return}
     var dt=Math.min((time-last||16.7)/16.7,2.2);last=time;
     ctx.clearRect(0,0,w,h);
-    /* Turbulent clear-water pool and splash foam along the bottom edge. */
-    var waterH=Math.min(112,Math.max(66,h*.13)),waterBase=h-waterH,timeSec=time/1000;
-    for(var layer=0;layer<3;layer++){
-      ctx.beginPath();
-      var amp=10+layer*7,phase=timeSec*(2.8+layer*.9),level=waterBase+layer*19;
-      ctx.moveTo(0,h);
-      for(var wx=0;wx<=w;wx+=5){
-        var wy=level+Math.sin(wx*.018+phase)*amp+Math.sin(wx*.043-phase*1.4)*amp*.48+Math.sin(wx*.008+phase*2)*amp*.3;
-        ctx.lineTo(wx,wy);
-      }
-      ctx.lineTo(w,h);ctx.closePath();
-      ctx.fillStyle=layer===0?"rgba(210,229,235,.23)":layer===1?"rgba(190,218,228,.19)":"rgba(225,239,242,.16)";ctx.fill();
-      ctx.beginPath();
-      for(var lx=0;lx<=w;lx+=5){var ly=level+Math.sin(lx*.018+phase)*amp+Math.sin(lx*.043-phase*1.4)*amp*.48+Math.sin(lx*.008+phase*2)*amp*.3;if(lx===0)ctx.moveTo(lx,ly);else ctx.lineTo(lx,ly)}
-      ctx.strokeStyle="rgba(150,183,197,.38)";ctx.lineWidth=1.2;ctx.stroke();
+    /* Realistic turbulent waterline: layered translucent water, foam, and ballistic splash droplets. */
+    var waterH=Math.min(138,Math.max(82,h*.16)),waterBase=h-waterH,timeSec=time/1000;
+    function waveY(x,layer){
+      var amp=12+layer*5,phase=timeSec*(2.7+layer*.8);
+      return waterBase+layer*17+Math.sin(x*.016+phase)*amp+Math.sin(x*.041-phase*1.55)*amp*.42+Math.sin(x*.007+phase*2.1)*amp*.28;
     }
-    /* Intermittent splashes leap up from the moving waterline. */
-    for(var sp=0;sp<26;sp++){
-      var sx=(sp*97.3+timeSec*(sp%2?52:-38))%w;if(sx<0)sx+=w;
-      var burst=(Math.sin(timeSec*(3.2+(sp%5)*.7)+sp*2.1)+1)/2;
-      if(burst>.76){var sy=waterBase-10-burst*rand(8,34),sr=rand(1,2.6);ctx.beginPath();ctx.arc(sx,sy,sr,0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,"+(.22+burst*.45)+")";ctx.fill();ctx.beginPath();ctx.moveTo(sx-4,sy+3);ctx.quadraticCurveTo(sx,sy-3,sx+4,sy+3);ctx.strokeStyle="rgba(160,190,202,.48)";ctx.lineWidth=1;ctx.stroke()}
+    for(var layer=2;layer>=0;layer--){
+      ctx.beginPath();ctx.moveTo(0,h);
+      for(var wx=0;wx<=w;wx+=3)ctx.lineTo(wx,waveY(wx,layer));
+      ctx.lineTo(w,h);ctx.closePath();
+      var grad=ctx.createLinearGradient(0,waterBase-18,0,h);
+      grad.addColorStop(0,layer===0?"rgba(183,218,230,.34)":"rgba(203,226,235,.22)");
+      grad.addColorStop(1,layer===0?"rgba(205,229,237,.18)":"rgba(225,239,244,.12)");
+      ctx.fillStyle=grad;ctx.fill();
+      ctx.beginPath();for(var lx=0;lx<=w;lx+=3){var ly=waveY(lx,layer);if(lx===0)ctx.moveTo(lx,ly);else ctx.lineTo(lx,ly)}
+      ctx.strokeStyle=layer===0?"rgba(125,177,195,.48)":"rgba(155,193,207,.3)";ctx.lineWidth=layer===0?1.8:1;ctx.stroke();
+    }
+    /* White foamy highlights along the crest. */
+    ctx.lineCap="round";
+    for(var foam=0;foam<Math.ceil(w/34);foam++){
+      var fx=(foam*34+timeSec*47)%w,fy=waveY(fx,0);
+      ctx.beginPath();ctx.moveTo(fx,fy-1);ctx.quadraticCurveTo(fx+rand(3,8),fy-rand(2,6),fx+rand(8,16),fy+rand(-1,3));
+      ctx.strokeStyle="rgba(255,255,255,"+rand(.48,.82)+")";ctx.lineWidth=rand(1.1,2.8);ctx.stroke();
+    }
+    /* Randomized splash bursts rise from the surface and fall back under gravity. */
+    splashClock+=dt;
+    if(splashClock>rand(1.8,3.3)){
+      splashClock=0;
+      var bx=rand(w*.03,w*.97),by=waveY(bx,0)-2,count=Math.floor(rand(9,19));
+      for(var bp=0;bp<count;bp++){
+        var angle=rand(-Math.PI*.92,-Math.PI*.08),speed=rand(1.2,5.6);
+        splashParticles.push({x:bx+rand(-5,5),y:by,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-rand(.4,1.8),r:rand(.8,2.5),life:rand(22,48),max:48});
+      }
+      /* A short upward crown of fine spray. */
+      for(var spk=0;spk<7;spk++){
+        splashParticles.push({x:bx+rand(-13,13),y:by-rand(2,8),vx:rand(-2.5,2.5),vy:rand(-3.5,-1.2),r:rand(.5,1.2),life:rand(12,25),max:25});
+      }
+    }
+    for(var pi=splashParticles.length-1;pi>=0;pi--){
+      var p=splashParticles[pi];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.16*dt;p.vx*=.992;p.life-=dt;
+      if(p.life<=0||p.y>h-3){splashParticles.splice(pi,1);continue}
+      var pa=Math.min(1,p.life/p.max);
+      ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*.72,p.r*1.5,Math.atan2(p.vy,p.vx),0,Math.PI*2);
+      ctx.fillStyle="rgba(255,255,255,"+(.35+.55*pa)+")";ctx.fill();
+      ctx.strokeStyle="rgba(145,184,199,"+(.3+.45*pa)+")";ctx.lineWidth=.65;ctx.stroke();
     }
     for(var i=0;i<drops.length;i++){
       var d=drops[i];
