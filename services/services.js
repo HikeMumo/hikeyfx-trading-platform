@@ -1,5 +1,5 @@
 (() => {
- const cfg=window.HIKEYFX_SUPABASE_CONFIG||{},$=id=>document.getElementById(id);
+ const cfg=window.WORLDSERVA_SUPABASE_CONFIG||{},$=id=>document.getElementById(id);
  const escape=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  if(!window.supabase||!cfg.url||!cfg.publishableKey){$("results").textContent="Marketplace is temporarily unavailable.";return;}
  const db=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true}});
