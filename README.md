@@ -36,4 +36,4 @@ Never commit API keys, passwords, access tokens, service-role keys or other secr
 
 ## Development approach
 
-The public homepage is the first rebranding and product-foundation step. It is not a completed super-app. Implement and verify service modules incrementally, with tests, accessibility checks, security review and device QA before release.
+The public homepage and authenticated member workspace now carry the WORLDSERVA identity. The workspace includes a searchable 24-area service directory and account-session handling. All listed service categories remain planned until their modules are built, integrated and tested. The former trading route now redirects to the public homepage. The old trading backend and restricted admin data model are retained as legacy code, not exposed as current WORLDSERVA services. Implement and verify service modules incrementally, with tests, accessibility checks, security review and device QA before release.
