@@ -1,5 +1,5 @@
-name: HikeyFX platform checks
-# Validates backend APIs, browser scripts, Supabase RPC adapters, execution gateway and migration contracts.
+name: WORLDSERVA platform checks
+# Validates WORLDSERVA account/workspace scripts and retained backend components.
 
 on:
   workflow_dispatch:
@@ -8,7 +8,7 @@ on:
       - main
       - development/phase-1-foundation
     paths:
-      - "backend/**"
+      - "index.html"\n      - "backend/**"
       - "auth/**"
       - "portal/**"
       - "admin/**"
