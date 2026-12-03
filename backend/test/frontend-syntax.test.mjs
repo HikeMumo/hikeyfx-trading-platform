@@ -51,12 +51,16 @@ test("legacy trading route redirects visitors to the WORLDSERVA homepage", async
   assert.doesNotMatch(html, /HikeyFX/i);
 });
 
-test("restricted admin page inline JavaScript parses", async () => {
+test("WORLDSERVA admin moderation interface and script parse", async () => {
   const html = await read("admin/index.html");
-  const start = html.lastIndexOf("<script>");
-  const end = html.indexOf("</script>", start);
-  assert.ok(start >= 0 && end > start, "expected an inline admin script");
-  parse(html.slice(start + 8, end), "admin-inline.js");
+  const js = await read("admin/admin.js");
+  assert.match(html, /Marketplace moderation/);
+  assert.match(html, /admin.js/);
+  assert.doesNotMatch(html, /HikeyFX/i);
+  parse(js, "admin/admin.js");
+  assert.match(js, /worldserva_moderation_queue/);
+  assert.match(js, /worldserva_review_provider/);
+  assert.match(js, /worldserva_review_listing/);
 });
 
 test("WORLDSERVA profile bootstrap does not provision legacy trading accounts", async () => {
@@ -95,4 +99,21 @@ test("provider workspace scripts parse and expose provider onboarding flows", as
   assert.match(js, /service_listings/);
   assert.match(js, /worldserva_submit_provider_profile/);
   assert.match(js, /statusLabel/);
+});
+
+test("provider workspace lets approved providers submit listing drafts", async () => {
+  const js = await read("provider/provider.js");
+  assert.match(js, /worldserva_submit_service_listing/);
+  assert.match(js, /Submit for review/);
+  assert.match(js, /profile\.status==="approved"/);
+});
+test("WORLDSERVA moderation migration is admin-gated and audited", async () => {
+  const sql = await read("supabase/migrations/0021_worldserva_moderation.sql");
+  assert.match(sql, /admin_memberships/);
+  assert.match(sql, /role in \('owner','operations'\)/);
+  assert.match(sql, /worldserva_moderation_queue/);
+  assert.match(sql, /worldserva_review_provider/);
+  assert.match(sql, /worldserva_review_listing/);
+  assert.match(sql, /insert into public\.audit_events/);
+  assert.match(sql, /revoke all on function public\.worldserva_moderation_queue\(\) from public, anon/);
 });
