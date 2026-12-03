@@ -159,7 +159,7 @@
     }
     if ((mode === "signup" || mode === "recovery") && password !== confirmPasswordInput.value) {
       confirmPasswordInput.focus();
-      setStatus("The passwords do not match. Please check them.", "error");
+      setStatus("Passwords do not match. Please check them.", "error");
       return;
     }
 
