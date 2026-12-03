@@ -80,3 +80,19 @@ test("marketplace foundation seeds all 24 categories and protects publishing con
   assert.doesNotMatch(migration, /grant (?:insert|update)\s*\([^)]*\bstatus\b[^)]*\) on public\.(?:provider_profiles|service_listings) to authenticated/i);
   assert.match(migration, /revoke all on public\.service_categories, public\.provider_profiles, public\.service_listings from public, anon, authenticated/);
 });
+
+test("provider workspace scripts parse and expose provider onboarding flows", async () => {
+  const html = await read("provider/index.html");
+  const js = await read("provider/provider.js");
+  assert.match(html, /WORLDSERVA/);
+  assert.match(html, /Save provider profile/);
+  assert.match(html, /Submit for review/);
+  assert.match(html, /Save listing draft/);
+  assert.match(html, /customer payments/);
+  assert.doesNotMatch(html, /HikeyFX/i);
+  parse(js, "provider/provider.js");
+  assert.match(js, /provider_profiles/);
+  assert.match(js, /service_listings/);
+  assert.match(js, /worldserva_submit_provider_profile/);
+  assert.match(js, /statusLabel/);
+});
