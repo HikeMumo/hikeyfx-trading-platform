@@ -73,9 +73,7 @@
       }
       const { error: profileError } = await client.rpc("worldserva_bootstrap_member");
       if (profileError) throw profileError;
-      const { error: profileError } = await client.rpc("worldserva_bootstrap_member");
-    if (!profileError) window.location.assign("../portal/");
-    else setStatus("Your account is signed in, but profile setup needs attention: " + profileError.message);
+      window.location.assign("../portal/");
     } catch (error) {
       setStatus(error?.message || "Unable to complete account access. Please try again.");
     } finally {
@@ -84,6 +82,8 @@
   });
   client.auth.getSession().then(async ({ data, error }) => {
     if (error || !data.session) return;
-    window.location.assign("../portal/");
+    const { error: profileError } = await client.rpc("worldserva_bootstrap_member");
+    if (!profileError) window.location.assign("../portal/");
+    else setStatus("Your account is signed in, but profile setup needs attention: " + profileError.message);
   });
 })();
