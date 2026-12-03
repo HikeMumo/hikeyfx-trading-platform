@@ -178,14 +178,25 @@ footer{border:0;padding:27px 0}.footer-inner{display:flex;justify-content:space-
 <section class="ws-ai-panel" id="wsAiPanel" role="dialog" aria-label="WORLDSERVA AI chat preview">
  <div class="ws-ai-top"><div><strong>WORLDSERVA AI</strong><small>Assistant preview</small></div><button class="ws-ai-close" id="wsAiClose" type="button" aria-label="Close chat">×</button></div>
  <div class="ws-ai-messages" id="wsAiMessages" aria-live="polite"><div class="ws-ai-message">Hi! This is the WORLDSERVA AI chat preview. You can try the chat interface; live AI replies are not connected yet.</div></div>
- <div class="ws-ai-note">Preview interface · AI service connection pending</div>
- <form class="ws-ai-compose" id="wsAiForm"><input id="wsAiInput" type="text" autocomplete="off" placeholder="Type a message…" aria-label="Type a message" required><button type="submit">Send</button></form>
+ <div class="ws-ai-note" id="wsAiNote">Preview mode · Voice input/output enabled where supported</div>
+ <form class="ws-ai-compose" id="wsAiForm"><button type="button" id="wsAiMic" aria-label="Speak a message" title="Speak a message">🎙</button><input id="wsAiInput" type="text" autocomplete="off" placeholder="Type or speak a message…" aria-label="Type or speak a message" required><button type="submit">Send</button></form>
 </section>
+<style>
+#wsAiMic{border:0;background:transparent;color:#000;padding:8px 5px;font-size:17px;cursor:pointer}
+#wsAiMic.listening{color:#16834a;animation:wsMicPulse 1s infinite}
+@keyframes wsMicPulse{50%{opacity:.45}}
+</style>
 <script>
-(()=>{const launch=document.getElementById('wsAiLaunch'),panel=document.getElementById('wsAiPanel'),close=document.getElementById('wsAiClose'),form=document.getElementById('wsAiForm'),input=document.getElementById('wsAiInput'),messages=document.getElementById('wsAiMessages');
+(()=>{const launch=document.getElementById('wsAiLaunch'),panel=document.getElementById('wsAiPanel'),close=document.getElementById('wsAiClose'),form=document.getElementById('wsAiForm'),input=document.getElementById('wsAiInput'),messages=document.getElementById('wsAiMessages'),mic=document.getElementById('wsAiMic'),note=document.getElementById('wsAiNote');
+let recognition=null,listening=false;
 function toggle(open){panel.classList.toggle('open',open);launch.setAttribute('aria-expanded',String(open));if(open)input.focus()}
+function speak(text){if(!('speechSynthesis' in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang=document.documentElement.lang||'en-US';window.speechSynthesis.speak(utterance)}
+function appendMessage(text,isUser){const node=document.createElement('div');node.className='ws-ai-message'+(isUser?' user':'');node.textContent=text;messages.appendChild(node);messages.scrollTop=messages.scrollHeight;return node}
 launch.addEventListener('click',()=>toggle(!panel.classList.contains('open')));close.addEventListener('click',()=>toggle(false));
-form.addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value)return;const user=document.createElement('div');user.className='ws-ai-message user';user.textContent=value;messages.appendChild(user);const reply=document.createElement('div');reply.className='ws-ai-message';reply.textContent='Thanks for your message. The chat interface is working, but the AI service has not been connected yet.';messages.appendChild(reply);input.value='';messages.scrollTop=messages.scrollHeight});
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){recognition=new SpeechRecognition();recognition.lang=document.documentElement.lang||'en-US';recognition.interimResults=true;recognition.continuous=false;recognition.onstart=()=>{listening=true;mic.classList.add('listening');mic.setAttribute('aria-label','Listening');note.textContent='Listening… speak now'};recognition.onresult=event=>{let transcript='';for(let i=event.resultIndex;i<event.results.length;i++)transcript+=event.results[i][0].transcript;input.value=transcript.trim();if(event.results[event.results.length-1].isFinal&&input.value)form.requestSubmit()};recognition.onerror=event=>{note.textContent=event.error==='not-allowed'?'Microphone permission denied. Allow microphone access in your browser.':'Speech recognition error: '+event.error};recognition.onend=()=>{listening=false;mic.classList.remove('listening');if(note.textContent==='Listening… speak now')note.textContent='Voice input ready · AI service connection pending'};mic.addEventListener('click',()=>{if(listening){recognition.stop();return}try{recognition.start()}catch(error){note.textContent='Microphone is already starting'}})}
+else{mic.addEventListener('click',()=>{note.textContent='Speech recognition is not supported in this browser. Try Chrome and allow microphone access.'})}
+form.addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value)return;appendMessage(value,true);const answer='Thanks for your message. Your speech or text reached the chat preview, but the live AI service is not connected yet.';appendMessage(answer,false);speak(answer);input.value='';messages.scrollTop=messages.scrollHeight;note.textContent='Preview mode · AI service connection pending'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('open'))toggle(false)});
 })();
 </script>
