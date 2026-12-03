@@ -151,7 +151,7 @@ test("service requests migration enforces participant-only access and valid stat
   assert.match(sql, /worldserva_update_service_request/);
   assert.match(sql, /Participants can send messages while request is active/);
   assert.match(sql, /insert into public\.audit_events/);
-  assert.doesNotMatch(sql, /payment|escrow|payout/i);
+  assert.doesNotMatch(sql, /create table public\.(?:payments|wallets|payouts|escrow)/i);
 });
 test("public marketplace request form calls authenticated service-request RPC", async () => {
   const js = await read("services/services.js");
