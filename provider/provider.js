@@ -11,14 +11,16 @@
     const {data,error}=await db.auth.getSession();
     if(error||!data.session){location.replace("../auth/");return;}
     user=data.session.user;
-    const [p,c,l]=await Promise.all([
+    const [p,c,l,rq]=await Promise.all([
       db.from("provider_profiles").select("*").eq("user_id",user.id).maybeSingle(),
       db.from("service_categories").select("id,name,slug").eq("is_active",true).order("sort_order"),
-      db.from("service_listings").select("id,title,description,status,price_model,price_amount,currency,created_at").eq("provider_user_id",user.id).order("created_at",{ascending:false})
+      db.from("service_listings").select("id,title,description,status,price_model,price_amount,currency,created_at").eq("provider_user_id",user.id).order("created_at",{ascending:false}),
+      db.from("service_requests").select("id,request_message,status,created_at,service_listings(title)").eq("provider_user_id",user.id).order("created_at",{ascending:false})
     ]);
     if(p.error){setStatus("profileStatus","Could not load provider profile: "+p.error.message,true);}else{profile=p.data;fillProfile();}
     if(c.error){setStatus("listingStatus","Could not load categories: "+c.error.message,true);}else{categories=c.data||[];$("category").innerHTML='<option value="">Choose a category</option>'+categories.map(x=>'<option value="'+x.id+'">'+escapeHtml(x.name)+'</option>').join("");}
     if(l.error){$("listings").innerHTML='<p class="empty">Could not load listings: '+escapeHtml(l.error.message)+'</p>';}else renderListings(l.data||[]);
+    if(rq.error){$("requests").innerHTML='<p class="empty">Could not load customer requests: '+escapeHtml(rq.error.message)+'</p>';}else await renderRequests(rq.data||[]);
   }
   function fillProfile(){
     if(!profile)return;
@@ -31,6 +33,31 @@
     $("profileState").textContent="Profile status: "+statusLabel(profile.status);
     $("submitProfile").disabled=!["draft","rejected"].includes(profile.status);
     $("submitProfile").textContent=profile.status==="submitted"?"Under review":"Submit for review";
+  }
+  async function renderRequests(rows){
+    const target=$("requests");
+    if(!rows.length){target.innerHTML='<div class="empty">No customer requests yet.</div>';return;}
+    const expanded=await Promise.all(rows.map(async request=>{
+      const {data}=await db.from("service_request_messages").select("id,body,sender_user_id,created_at").eq("request_id",request.id).order("created_at",{ascending:true});
+      return {...request,messages:data||[]};
+    }));
+    target.innerHTML=expanded.map(request=>{
+      const actions=request.status==="new"?'<button class="btn" data-request-action="accept" data-id="'+escapeHtml(request.id)+'">Accept</button><button class="btn secondary" data-request-action="decline" data-id="'+escapeHtml(request.id)+'">Decline</button>':request.status==="accepted"?'<button class="btn" data-request-action="complete" data-id="'+escapeHtml(request.id)+'">Mark completed</button>':"";
+      const messages=request.messages.map(m=>'<p><b>'+(m.sender_user_id===user.id?"You":"Customer")+'</b>: '+escapeHtml(m.body)+' <small>'+escapeHtml(new Date(m.created_at).toLocaleString())+'</small></p>').join("");
+      return '<article class="listing" style="display:block"><div style="display:flex;justify-content:space-between;gap:12px"><b>'+escapeHtml(request.service_listings?.title||"Service request")+'</b><span class="state">'+escapeHtml(statusLabel(request.status))+'</span></div><p>'+escapeHtml(request.request_message)+'</p><div style="padding:10px 0">'+(messages||'<p>No messages yet.</p>')+'</div><form class="message-form" data-id="'+escapeHtml(request.id)+'"><textarea name="body" maxlength="4000" required placeholder="Write a reply…" style="width:100%;min-height:55px;padding:8px;border:1px solid #ddd"></textarea><button class="btn" type="submit">Send message</button></form><div class="actions" style="margin-top:10px">'+actions+'</div></article>';
+    }).join("");
+    target.querySelectorAll(".message-form").forEach(form=>form.addEventListener("submit",async event=>{
+      event.preventDefault();const button=form.querySelector("button");button.disabled=true;
+      const body=form.elements.body.value.trim();
+      const {error}=await db.from("service_request_messages").insert({request_id:form.dataset.id,sender_user_id:user.id,body});
+      if(error){setStatus("listingStatus",error.message,true);button.disabled=false;return;}
+      setStatus("listingStatus","Message sent.");await load();
+    }));
+    target.querySelectorAll("[data-request-action]").forEach(button=>button.addEventListener("click",async()=>{
+      button.disabled=true;const {error}=await db.rpc("worldserva_update_service_request",{p_request_id:button.dataset.id,p_decision:button.dataset.requestAction});
+      if(error){setStatus("profileStatus",error.message,true);button.disabled=false;return;}
+      setStatus("profileStatus","Request updated.");await load();
+    }));
   }
   function renderListings(rows){
     if(!rows.length){$("listings").innerHTML='<div class="empty">No service listings yet. Create your first draft above.</div>';return;}
