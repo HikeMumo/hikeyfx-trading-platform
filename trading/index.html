@@ -320,4 +320,15 @@ authClient&&authClient.auth.onAuthStateChange(function(event,session){if(event==
 <script src="../assets/rain.js" defer></script>
 
 
+
+<style id="hikeyfx-pure-white-visibility-fix">
+/* Final visual correction: eliminate dark/tinted workspace surfaces and white-on-white text. */
+html,body{background:#fff!important;color:#000!important}
+body *:not(#hfx-rain){background-color:#fff!important;background-image:none!important;color:#000!important;border-color:#e5e5e5!important;}
+body *:not(#hfx-rain)::before,body *:not(#hfx-rain)::after{background-color:#fff!important;background-image:none!important;}
+body button,body input,body select,body textarea{color:#000!important;background:#fff!important;}
+body button.active,body [aria-current="page"]{background:#fff!important;color:#000!important;}
+body .up,body .down,body .api-status.online{color:#000!important;}
+#hfx-rain{background:transparent!important;background-color:transparent!important;}
+</style>
 </body></html>
