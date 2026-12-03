@@ -10,15 +10,46 @@ function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,1.
 function surface(x,t){var n=x/12,i=Math.floor(n),mix=n-i;var rough=(noise[i]||0)*(1-mix)+(noise[i+1]||0)*mix;return h-Math.min(105,Math.max(62,h*.12))+Math.sin(x*.011+t*1.7)*8+Math.sin(x*.027-t*2.4)*4+Math.sin(x*.004+t*.8)*11+rough*9+Math.sin(x*.065+t*3.1)*2.5}
 function burst(x,t){var y=surface(x,t),count=Math.floor(rand(12,28));for(var i=0;i<count;i++){var angle=rand(-Math.PI*.94,-Math.PI*.06),v=rand(1.5,6.8);particles.push({x:x+rand(-9,9),y:y-rand(0,4),vx:Math.cos(angle)*v,vy:Math.sin(angle)*v-rand(.2,1.4),r:rand(.7,2.4),life:rand(24,54),max:54})}
 for(var j=0;j<rand(3,8);j++){particles.push({x:x+rand(-18,18),y:y-rand(1,7),vx:rand(-3,3),vy:rand(-4.8,-1.4),r:rand(.4,1.1),life:rand(13,27),max:27})}}
-function drawWater(t,dt){var base=h-Math.min(105,Math.max(62,h*.12));
-/* Soft white water volume: no dark/blue fill and no hard horizontal wall. */
-var g=ctx.createLinearGradient(0,base-18,0,h);g.addColorStop(0,"rgba(205,216,224,.94)");g.addColorStop(.28,"rgba(228,236,241,.86)");g.addColorStop(1,"rgba(255,255,255,.99)");
-ctx.beginPath();ctx.moveTo(0,h);for(var x=0;x<=w;x+=3)ctx.lineTo(x,surface(x,t));ctx.lineTo(w,h);ctx.closePath();ctx.fillStyle=g;ctx.fill();
-/* Broken, irregular glints and foam fragments—never a continuous crest stroke. */
-for(var k=0;k<Math.ceil(w/9);k++){if(Math.random()>.38)continue;var fx=rand(0,w),fy=surface(fx,t)-rand(0,3);ctx.beginPath();ctx.moveTo(fx,fy);ctx.quadraticCurveTo(fx+rand(2,9),fy-rand(1,5),fx+rand(5,17),fy+rand(-2,2));ctx.strokeStyle="rgba(205,216,222,"+rand(.62,.98)+")";ctx.lineWidth=rand(.6,2.3);ctx.lineCap="round";ctx.stroke()}
-burstClock+=dt;if(burstClock>rand(.32,.95)){burstClock=0;burst(rand(w*.02,w*.98),t)}
-for(var q=particles.length-1;q>=0;q--){var p=particles[q];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.19*dt;p.vx*=.985;p.life-=dt;if(p.life<=0||p.y>h){particles.splice(q,1);continue}
-var a=Math.min(1,p.life/p.max);ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*.65,p.r*1.35,Math.atan2(p.vy,p.vx),0,Math.PI*2);ctx.fillStyle="rgba(210,222,228,"+(.52+.45*a)+")";ctx.fill();ctx.beginPath();ctx.ellipse(p.x-p.r*.18,p.y-p.r*.25,p.r*.16,p.r*.28,0,0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,"+(.82*a)+")";ctx.fill()}}
+function drawWater(t,dt){
+/* Bottom water collection rendered as broken turbulent pools, not one filled slab. */
+var bottom=h,top=h-Math.min(118,Math.max(72,h*.145));
+/* A low-opacity irregular underlayer provides depth while remaining almost white. */
+var under=ctx.createLinearGradient(0,top,0,bottom);
+under.addColorStop(0,"rgba(225,235,240,.38)");
+under.addColorStop(.35,"rgba(210,225,232,.30)");
+under.addColorStop(1,"rgba(245,250,252,.55)");
+ctx.beginPath();ctx.moveTo(0,bottom);
+for(var x=0;x<=w;x+=4){
+ var y=top+Math.sin(x*.009+t*1.4)*8+Math.sin(x*.023-t*2.7)*5+Math.sin(x*.051+t*3.8)*2.8+(noise[Math.floor(x/12)]||0)*7;
+ ctx.lineTo(x,y);
+}
+ctx.lineTo(w,bottom);ctx.closePath();ctx.fillStyle=under;ctx.fill();
+/* Independent turbulent tongues and splashes, with gaps to avoid a uniform crest. */
+for(var m=0;m<Math.max(8,Math.floor(w/48));m++){
+ var cx=rand(0,w),width=rand(18,68),cy=top+rand(-8,24);
+ ctx.beginPath();ctx.moveTo(cx-width, bottom);ctx.quadraticCurveTo(cx-width*.35,cy+rand(8,25),cx+rand(-10,10),cy);
+ ctx.quadraticCurveTo(cx+width*.35,cy+rand(5,28),cx+width,bottom);ctx.closePath();
+ ctx.fillStyle="rgba(218,232,238,"+rand(.12,.3)+")";ctx.fill();
+}
+/* Scattered foam flecks and glints instead of a continuous outline. */
+for(var k=0;k<Math.ceil(w/5);k++){
+ if(Math.random()>.22)continue;
+ var fx=rand(0,w),fy=top+rand(-4,32);
+ ctx.beginPath();ctx.ellipse(fx,fy,rand(1,7),rand(.5,2.1),rand(-.5,.5),0,Math.PI*2);
+ ctx.fillStyle="rgba(255,255,255,"+rand(.55,.95)+")";ctx.fill();
+}
+/* Randomized bursts form visible individual droplets, arcs, and foam. */
+burstClock+=dt;if(burstClock>rand(.18,.58)){burstClock=0;burst(rand(w*.015,w*.985),t)}
+for(var q=particles.length-1;q>=0;q--){
+ var p=particles[q];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.19*dt;p.vx*=.985;p.life-=dt;
+ if(p.life<=0||p.y>h){particles.splice(q,1);continue}
+ var a=Math.min(1,p.life/p.max);
+ ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*.7,p.r*1.45,Math.atan2(p.vy,p.vx),0,Math.PI*2);
+ ctx.fillStyle="rgba(205,224,233,"+(.42+.48*a)+")";ctx.fill();
+ ctx.beginPath();ctx.ellipse(p.x-p.r*.2,p.y-p.r*.25,p.r*.18,p.r*.32,0,0,Math.PI*2);
+ ctx.fillStyle="rgba(255,255,255,"+(.9*a)+")";ctx.fill();
+}
+}
 function frame(time){if(time-last<24){requestAnimationFrame(frame);return}var dt=Math.min((time-last||16.7)/16.7,2);last=time;ctx.clearRect(0,0,w,h);var t=time/1000;drawWater(t,dt);
 var chart=document.querySelector("#chartWrap,.chartwrap,.chart-wrapper");
 var rect=chart?chart.getBoundingClientRect():null;
