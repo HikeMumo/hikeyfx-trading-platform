@@ -5,6 +5,7 @@
   canvas.id="hfx-rain";
   canvas.setAttribute("aria-hidden","true");
   canvas.setAttribute("role","presentation");
+  canvas.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147482000";
   document.body.appendChild(canvas);
   var ctx=canvas.getContext("2d",{alpha:true});
   if(!ctx)return;
@@ -36,6 +37,28 @@
     if(time-last<24){raf=requestAnimationFrame(frame);return}
     var dt=Math.min((time-last||16.7)/16.7,2.2);last=time;
     ctx.clearRect(0,0,w,h);
+    /* Turbulent clear-water pool and splash foam along the bottom edge. */
+    var waterH=Math.min(112,Math.max(66,h*.13)),waterBase=h-waterH,timeSec=time/1000;
+    for(var layer=0;layer<3;layer++){
+      ctx.beginPath();
+      var amp=10+layer*7,phase=timeSec*(2.8+layer*.9),level=waterBase+layer*19;
+      ctx.moveTo(0,h);
+      for(var wx=0;wx<=w;wx+=5){
+        var wy=level+Math.sin(wx*.018+phase)*amp+Math.sin(wx*.043-phase*1.4)*amp*.48+Math.sin(wx*.008+phase*2)*amp*.3;
+        ctx.lineTo(wx,wy);
+      }
+      ctx.lineTo(w,h);ctx.closePath();
+      ctx.fillStyle=layer===0?"rgba(210,229,235,.23)":layer===1?"rgba(190,218,228,.19)":"rgba(225,239,242,.16)";ctx.fill();
+      ctx.beginPath();
+      for(var lx=0;lx<=w;lx+=5){var ly=level+Math.sin(lx*.018+phase)*amp+Math.sin(lx*.043-phase*1.4)*amp*.48+Math.sin(lx*.008+phase*2)*amp*.3;if(lx===0)ctx.moveTo(lx,ly);else ctx.lineTo(lx,ly)}
+      ctx.strokeStyle="rgba(150,183,197,.38)";ctx.lineWidth=1.2;ctx.stroke();
+    }
+    /* Intermittent splashes leap up from the moving waterline. */
+    for(var sp=0;sp<26;sp++){
+      var sx=(sp*97.3+timeSec*(sp%2?52:-38))%w;if(sx<0)sx+=w;
+      var burst=(Math.sin(timeSec*(3.2+(sp%5)*.7)+sp*2.1)+1)/2;
+      if(burst>.76){var sy=waterBase-10-burst*rand(8,34),sr=rand(1,2.6);ctx.beginPath();ctx.arc(sx,sy,sr,0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,"+(.22+burst*.45)+")";ctx.fill();ctx.beginPath();ctx.moveTo(sx-4,sy+3);ctx.quadraticCurveTo(sx,sy-3,sx+4,sy+3);ctx.strokeStyle="rgba(160,190,202,.48)";ctx.lineWidth=1;ctx.stroke()}
+    }
     for(var i=0;i<drops.length;i++){
       var d=drops[i];
       d.x+=d.drift*dt;d.y+=d.speed*dt;
