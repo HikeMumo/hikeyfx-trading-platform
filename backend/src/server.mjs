@@ -103,6 +103,7 @@ async function readJson(req) {
 export function createApp(engine = null, marketData = fetchTraderMadeQuotes, authenticateUser = authenticate, repository = demoRepository, marketHistory = fetchHistoricalCandles, executionGateway = liveExecutionGateway) {
   const memberEngines = new Map();
   const rateBuckets = new Map();
+  const aiRateBuckets = new Map();
   const ratePolicy = (method, path) => {
     if (method === "GET" && path === "/api/v1/demo/journal") return { name: "journal", limit: 60 };
     if (method === "GET" && path === "/api/v1/market/quotes") return { name: "quotes", limit: 30 };
@@ -151,6 +152,20 @@ export function createApp(engine = null, marketData = fetchTraderMadeQuotes, aut
       return res.end();
     }
     if (req.method === "POST" && url.pathname === "/api/v1/worldserva/ai/chat") {
+      const clientAddress = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").toString().split(",")[0].trim();
+      const now = Date.now();
+      let bucket = aiRateBuckets.get(clientAddress);
+      if (!bucket || bucket.resetAt <= now) {
+        bucket = { count: 0, resetAt: now + 60_000 };
+        aiRateBuckets.set(clientAddress, bucket);
+      }
+      if (bucket.count >= 12) {
+        return send(res, 429, { ok: false, error: "You've reached the short-term AI chat limit. Please wait a minute and try again." });
+      }
+      bucket.count += 1;
+      if (aiRateBuckets.size > 4000) {
+        for (const [key, value] of aiRateBuckets) if (value.resetAt <= now) aiRateBuckets.delete(key);
+      }
       const aiHandler = createWorldservaAIHandler();
       return aiHandler(req, res, readJson, send);
     }
