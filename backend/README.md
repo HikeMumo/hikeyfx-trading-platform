@@ -49,6 +49,22 @@ Apply `../supabase/migrations/0019_worldserva_member_bootstrap.sql` before enabl
 
 Apply `../supabase/migrations/0020_worldserva_marketplace_foundation.sql` after the account foundation migration. It seeds the 24 service categories and creates provider-profile and service-listing tables with row-level security. Provider and listing publication states cannot be changed by browser table writes; submission uses narrowly scoped RPCs and final approval/publication requires trusted moderation. This migration is committed source code and has not been applied to hosted Supabase by this code change. It does not implement bookings, payments, escrow or service fulfilment.
 
+## WORLDSERVA provider and moderation workflows
+
+Apply `../supabase/migrations/0021_worldserva_moderation.sql` after migrations 0019 and 0020. The provider workspace is at `/provider/`; authenticated users can create a provider application and private service drafts. A provider must be approved before a draft can be submitted for listing review. The restricted operations console is at `/admin/` and calls moderation RPCs gated by the existing `admin_memberships` table. Only active `owner` and `operations` roles can review submissions. Each moderation decision is written to `audit_events`.
+
+To grant the first owner, use the Supabase SQL editor as the project owner after the intended user has registered. Replace the email with the exact owner account email and execute:
+
+```sql
+insert into public.admin_memberships (user_id, role, is_active)
+select id, 'owner', true
+from auth.users
+where lower(email) = lower('OWNER_EMAIL_HERE')
+on conflict (user_id) do update set role='owner', is_active=true;
+```
+
+Never expose service-role keys or permit browser-side writes to `admin_memberships`. This migration is committed source code and has not been applied to hosted Supabase by this code change.
+
 ## Database migrations
 
 Apply `../supabase/migrations/0006_persistent_demo_trading.sql` after migrations 0001–0005. Apply `../supabase/migrations/0007_admin_access_foundation.sql` for the manually controlled admin membership foundation, then apply `../supabase/migrations/0008_demo_execution_quote_hardening.sql`. Migration 0008 is critical: it revokes the older price-trusting RPCs and installs versioned `_v2` RPCs. The backend only calls those hardened functions, so updated backend deployments fail closed until migration 0008 exists. The new functions protect fixed demo execution quotes and ignore caller-supplied entry prices, contract sizes, leverage and exit prices. It also adds stricter stop-loss/take-profit validation. Migration 0006 seeds a limited set of demo instruments and adds authenticated, member-scoped snapshot, order and close RPCs. The RPCs derive the user from `auth.uid()`, enforce demo-account ownership, lock the account balance for margin checks, append trade events and use idempotency keys for order submissions.
