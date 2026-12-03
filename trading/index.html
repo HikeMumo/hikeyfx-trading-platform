@@ -331,4 +331,12 @@ body button.active,body [aria-current="page"]{background:#fff!important;color:#0
 body .up,body .down,body .api-status.online{color:#000!important;}
 #hfx-rain{background:transparent!important;background-color:transparent!important;}
 </style>
+
+<style id="hikeyfx-chart-settings-reset">
+/* Reset the Chart and Settings destinations to empty canvases for rebuilding. */
+body[data-view="charts"] .maincol > * { display:none !important; }
+body[data-view="charts"] .maincol { display:block !important; min-height:calc(100dvh - 170px) !important; background:#fff !important; }
+body[data-view="settings"] #settingsPanel > * { display:none !important; }
+body[data-view="settings"] #settingsPanel { display:block !important; min-height:calc(100dvh - 170px) !important; background:#fff !important; border:0 !important; box-shadow:none !important; }
+</style>
 </body></html>
