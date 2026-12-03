@@ -81,7 +81,7 @@ test("chart distinguishes provider plan restrictions from general history failur
 
 test("chart x-axis shows clock time for intraday timeframes and dates for higher timeframes", async () => {
   const html = await readFile(new URL("../../trading/index.html", import.meta.url), "utf8");
-  assert.ok(html.includes('(tf.endsWith("m")||tf.endsWith("h"))?td.toLocaleString'));
+  assert.ok(html.includes('isIntraday?td.toLocaleString'));
   assert.ok(html.includes('hour:"2-digit",minute:"2-digit"'));
   assert.ok(html.includes(':td.toLocaleDateString(undefined,{month:"short",day:"numeric"})'));
 });
