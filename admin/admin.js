@@ -1,5 +1,5 @@
 (() => {
- const cfg=window.HIKEYFX_SUPABASE_CONFIG||{},$=id=>document.getElementById(id);
+ const cfg=window.WORLDSERVA_SUPABASE_CONFIG||{},$=id=>document.getElementById(id);
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const status=(s,error=false)=>{$("status").textContent=s;$("status").classList.toggle("error",error);};
  if(!window.supabase||!cfg.url||!cfg.publishableKey){status("Account service is unavailable.",true);return;}
