@@ -38,7 +38,8 @@ test("account access JavaScript parses and routes members to the WORLDSERVA work
   parse(member, "portal/member.js");
   assert.match(auth, /emailRedirectTo: new URL\("\.\.\/portal\//);
   assert.match(auth, /window\.location\.assign\("\.\.\/portal\/"\)/);
-  assert.match(auth, /worldserva_bootstrap_member/);\n  assert.doesNotMatch(auth, /hikeyfx_bootstrap_member/);
+  assert.match(auth, /worldserva_bootstrap_member/);
+  assert.doesNotMatch(auth, /hikeyfx_bootstrap_member/);
   assert.match(member, /client\.auth\.getSession\(\)/);
   assert.match(member, /client\.auth\.signOut\(\)/);
 });
