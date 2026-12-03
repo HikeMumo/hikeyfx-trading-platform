@@ -34,6 +34,35 @@
       return '<article class="service"><h3>' + escape(item.title) + '</h3><p>' + escape(item.description) + '</p><p>' + escape(category) + ' · ' + escape(provider) + ' · ' + escape(location) + '</p><span class="state">' + price + '</span></article>';
     }).join("");
   }
+  async function loadCustomerRequests(client,user) {
+    const target=document.getElementById("customerRequests");
+    if(!target)return;
+    const {data:requests,error}=await client.from("service_requests")
+      .select("id,request_message,status,created_at,service_listings(title),provider_profiles(public_name)")
+      .eq("customer_user_id",user.id).order("created_at",{ascending:false});
+    if(error){target.textContent="Your service requests will appear here when the request system is enabled.";return;}
+    if(!requests.length){target.textContent="You have not requested a service yet.";return;}
+    const escape=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const expanded=await Promise.all(requests.map(async request=>{
+      const {data:messages}=await client.from("service_request_messages").select("id,body,sender_user_id,created_at").eq("request_id",request.id).order("created_at",{ascending:true});
+      return {...request,messages:messages||[]};
+    }));
+    target.innerHTML=expanded.map(request=>{
+      const messages=request.messages.map(message=>'<p style="font-size:11px;color:#555;margin:5px 0"><b>'+(message.sender_user_id===user.id?"You":"Provider")+'</b>: '+escape(message.body)+'</p>').join("");
+      const cancel=request.status==="new"||request.status==="accepted"?'<button class="cancel-request" data-id="'+escape(request.id)+'" style="border:1px solid #111;background:#fff;padding:7px 10px;font-size:10px">Cancel request</button>':"";
+      const form=["new","accepted"].includes(request.status)?'<form class="customer-message" data-id="'+escape(request.id)+'" style="margin-top:10px"><textarea name="body" required maxlength="4000" placeholder="Message the provider…" style="width:100%;min-height:50px;border:1px solid #ddd;padding:8px;font:inherit;font-size:11px"></textarea><button style="background:#111;color:#fff;border:1px solid #111;padding:7px 10px;font-size:10px">Send message</button></form>':"";
+      return '<article style="padding:14px 0;border-bottom:1px solid #e8e8e8"><div style="display:flex;justify-content:space-between;gap:12px"><b style="font-size:12px">'+escape(request.service_listings?.title||"Service request")+'</b><span style="font-size:10px;color:#16834a;text-transform:uppercase">'+escape(request.status)+'</span></div><p style="font-size:11px;color:#666;margin:5px 0">Provider: '+escape(request.provider_profiles?.public_name||"Provider")+'</p><p style="font-size:11px;color:#555">'+escape(request.request_message)+'</p>'+messages+form+cancel+'</article>';
+    }).join("");
+    target.querySelectorAll(".customer-message").forEach(form=>form.addEventListener("submit",async event=>{
+      event.preventDefault();const button=form.querySelector("button");button.disabled=true;
+      const {error}=await client.from("service_request_messages").insert({request_id:form.dataset.id,sender_user_id:user.id,body:form.elements.body.value.trim()});
+      if(error){button.disabled=false;alert(error.message);return;}await loadCustomerRequests(client,user);
+    }));
+    target.querySelectorAll(".cancel-request").forEach(button=>button.addEventListener("click",async()=>{
+      button.disabled=true;const {error}=await client.rpc("worldserva_update_service_request",{p_request_id:button.dataset.id,p_decision:"cancel"});
+      if(error){button.disabled=false;alert(error.message);return;}await loadCustomerRequests(client,user);
+    }));
+  }
   client.auth.getSession().then(({ data, error }) => {
     if (error || !data.session) {
       window.location.replace("../auth/");
@@ -47,6 +76,7 @@
     const emailNode = document.getElementById("accountEmail");
     if (emailNode) emailNode.textContent = user.email || "Signed-in account";
     loadPublishedServices(client);
+    loadCustomerRequests(client, user);
     if (signOutButton) signOutButton.addEventListener("click", async () => {
       signOutButton.disabled = true;
       signOutButton.textContent = "Signing out…";
