@@ -127,3 +127,17 @@ test("member workspace loads only published provider listings into live marketpl
   assert.match(js, /provider_profiles\(public_name\)/);
   assert.match(js, /service_categories\(name\)/);
 });
+
+test("public services marketplace loads only published listings and filters them", async () => {
+  const html = await read("services/index.html");
+  const js = await read("services/services.js");
+  assert.match(html, /Find the service/);
+  assert.match(html, /data-group="business"/);
+  assert.match(js, /\.eq\("status","published"\)/);
+  assert.match(js, /group_key/);
+  parse(js, "services/services.js");
+});
+test("public homepage links directly to the published services marketplace", async () => {
+  const html = await read("index.html");
+  assert.match(html, /href="services\/">Browse live services/);
+});
