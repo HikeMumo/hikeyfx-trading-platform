@@ -1,51 +1,55 @@
 # WORLDSERVA — Universal Services Ecosystem
 
-WORLDSERVA is the new public-facing identity and long-term direction of this project: a universal digital ecosystem intended to connect people, businesses, services and opportunities across many industries.
+WORLDSERVA is the new public-facing identity and long-term direction of this project: a modular digital ecosystem intended to connect people, businesses, services and opportunities across industries and countries.
 
 ## Public website
 
 - `index.html` is the WORLDSERVA public homepage and service-category directory.
-- `assets/worldserva-mark.svg` is the new WORLDSERVA globe mark.
-- Existing media and project assets are retained unless deliberately replaced in a later phase.
+- `assets/worldserva-mark.svg` is the WORLDSERVA globe mark.
+- `/auth/` provides account registration and sign-in.
+- `/services/` is the public directory of approved providers' published services.
+- `/provider/` is the authenticated provider workspace.
+- `/portal/` is the authenticated member workspace.
+- `/admin/` is the restricted marketplace moderation console.
 
-The service directory describes the intended scope of the ecosystem. It does not claim that every listed service is already operational. Each service must be designed, integrated, tested and released in stages.
+The homepage's 24 service areas describe the intended scope of the ecosystem. They are not a claim that every category or service is already operational. Modules must be designed, integrated, tested and released in stages.
 
-## Existing legacy project areas
+## Current marketplace capabilities in source
 
-- `trading/index.html` is the earlier HikeyFX trading workspace prototype. It remains a separate legacy area while the universal platform foundation is developed.
-- `portal/index.html` and `admin/index.html` are earlier static portal previews.
-- `backend/` contains the earlier local demo API and matching-engine project.
+The committed source includes:
 
-These prototypes must not be represented as production-ready financial, banking, brokerage or payment services.
+- Supabase account registration, sign-in and member-profile bootstrap.
+- A seeded directory of 24 service categories.
+- Provider profile applications and private service-listing drafts.
+- Provider and listing submission for review.
+- Owner/operations moderation with audit-event recording.
+- Public discovery of approved providers' published listings.
+- Authenticated customer service enquiries.
+- Customer/provider request inboxes, private messages and request status updates.
+- Member-side cancellation of eligible requests.
+
+These capabilities depend on the matching Supabase migrations being applied to the hosted project. The migrations are committed in GitHub but are **not confirmed as applied to hosted Supabase**. A passing GitHub Actions workflow validates repository checks; it does not prove hosted database setup or live end-to-end operation.
+
+Apply migrations `0019_worldserva_member_bootstrap.sql`, `0020_worldserva_marketplace_foundation.sql`, `0021_worldserva_moderation.sql`, and `0022_worldserva_service_requests.sql` in order, after confirming the earlier required migrations. The first WORLDSERVA owner must be granted through trusted Supabase SQL. See `backend/README.md`, `portal/README.md` and `admin/README.md` for setup and access boundaries.
+
+## Legacy project areas
+
+- `trading/` redirects away from the former HikeyFX trading workspace.
+- `backend/` retains the earlier trading demo API, matching engine and execution-gateway research code. It is not the WORLDSERVA marketplace backend and must not be presented as a production brokerage or financial service.
+- Earlier trading database migrations and admin data structures remain in the repository for historical compatibility.
 
 ## Product direction
 
-Build a modular platform with:
-- A consistent account and identity foundation.
-- A searchable service directory and provider profiles.
-- Shared navigation and design system.
-- Separate service modules with clear permissions and data boundaries.
-- Secure messaging, marketplace, education, business and financial integrations as independently developed modules.
-- Internationalisation and accessibility from the beginning.
+Build a modular ecosystem with a shared identity, accessible design system, global service discovery, provider tools, customer workflows, secure messaging, and independently governed service modules. Internationalisation, accessibility, privacy, security and data boundaries must be considered from the beginning.
 
 ## Safety, security and legal boundaries
 
-Financial services, payments, banking, insurance, healthcare, public services and other regulated activities require the appropriate licences, authorised partners, privacy controls and operational safeguards. Do not accept client funds, issue financial products, provide regulated services, or imply regulatory approval until all relevant legal and provider requirements have been met.
+Payments, banking, insurance, investing, healthcare, legal services, public services and other regulated activities require appropriate licences, authorised partners, privacy controls and operational safeguards. Do not accept client funds, issue financial products, provide regulated services, or imply regulatory approval until all relevant legal and provider requirements have been met.
+
+The current marketplace coordinates service enquiries and messages only. It does not provide payment processing, escrow, refunds, payouts, booking fulfilment guarantees or dispute resolution.
 
 Never commit API keys, passwords, access tokens, service-role keys or other secrets. Keep privileged credentials server-side and use encrypted environment settings.
 
-## Development approach
+## Development and release approach
 
-The public homepage and authenticated member workspace now carry the WORLDSERVA identity. The workspace includes a searchable 24-area service directory and account-session handling. All listed service categories remain planned until their modules are built, integrated and tested. The former trading route now redirects to the public homepage. The old trading backend and restricted admin data model are retained as legacy code, not exposed as current WORLDSERVA services. Implement and verify service modules incrementally, with tests, accessibility checks, security review and device QA before release.
-
-## Current WORLDSERVA marketplace foundation
-
-The current source includes:
-- `/services/`: public discovery of approved providers' published service listings.
-- `/provider/`: authenticated provider profile application and private listing-draft creation.
-- `/admin/`: restricted provider/listing moderation console for active owner and operations administrators.
-- `/portal/`: authenticated member workspace, service directory and published-services view.
-
-Database migrations `0019`, `0020` and `0021` establish member profile onboarding, marketplace data and moderation RPCs. They are committed but have **not** been applied to the hosted Supabase project. Apply them in order after confirming the earlier migrations are in place. The first WORLDSERVA owner must be granted through trusted Supabase SQL as described in `backend/README.md`.
-
-The marketplace currently supports provider applications, private service drafts, review submission, moderation and public discovery. Customer enquiries, chat, booking fulfilment, payment processing, refunds, payouts and the other service-specific modules are not yet implemented. Do not describe those as operational.
+Complete and verify the platform modules before the next public deployment. Run repository tests, review database policies and migrations, perform authenticated end-to-end checks against the intended Supabase project, and test mobile and desktop layouts. Do not deploy or claim a module is live merely because its source has been committed.
