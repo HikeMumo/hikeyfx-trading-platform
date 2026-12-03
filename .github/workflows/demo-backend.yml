@@ -7,11 +7,15 @@ on:
     branches:
       - main
       - development/phase-1-foundation
+      - worldserva-from-scratch
     paths:
       - "index.html"
       - "backend/**"
       - "auth/**"
       - "portal/**"
+      - "account/**"
+      - "services/**"
+      - "provider/**"
       - "admin/**"
       - "trading/**"
       - "supabase/**"
