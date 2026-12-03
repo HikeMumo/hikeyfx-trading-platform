@@ -34,7 +34,10 @@
   }
   function renderListings(rows){
     if(!rows.length){$("listings").innerHTML='<div class="empty">No service listings yet. Create your first draft above.</div>';return;}
-    $("listings").innerHTML=rows.map(x=>'<article class="listing"><div><h3>'+escapeHtml(x.title)+'</h3><p>'+escapeHtml(x.description.slice(0,170))+(x.description.length>170?"…":"")+'</p><p>'+(x.price_model==="fixed"||x.price_model==="hourly"?escapeHtml(x.currency)+" "+escapeHtml(x.price_amount)+" · "+escapeHtml(x.price_model):escapeHtml(x.price_model))+'</p></div><span class="state">'+escapeHtml(statusLabel(x.status))+'</span></article>').join("");
+    $("listings").innerHTML=rows.map(x=>{
+      const submitAction=profile&&profile.status==="approved"&&["draft","rejected"].includes(x.status)?'<button class="btn secondary submit-listing" data-id="'+escapeHtml(x.id)+'" type="button">Submit for review</button>':"";
+      return '<article class="listing"><div><h3>'+escapeHtml(x.title)+'</h3><p>'+escapeHtml(x.description.slice(0,170))+(x.description.length>170?"…":"")+'</p><p>'+(x.price_model==="fixed"||x.price_model==="hourly"?escapeHtml(x.currency)+" "+escapeHtml(x.price_amount)+" · "+escapeHtml(x.price_model):escapeHtml(x.price_model))+'</p></div><div><span class="state">'+escapeHtml(statusLabel(x.status))+'</span><div>'+submitAction+'</div></div></article>';
+    }).join("");
     $("listings").querySelectorAll(".submit-listing").forEach(button=>button.addEventListener("click",async()=>{
       button.disabled=true;setStatus("listingStatus","Submitting listing for review…");
       const {error}=await db.rpc("worldserva_submit_service_listing",{p_listing_id:button.dataset.id});
