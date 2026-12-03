@@ -44,6 +44,23 @@ test("account access JavaScript parses and routes members to the WORLDSERVA work
   assert.match(member, /client\.auth\.signOut\(\)/);
 });
 
+test("WORLDSERVA sign-in, sign-up and password recovery interfaces are implemented", async () => {
+  const html = await read("auth/index.html");
+  const auth = await read("auth/auth.js");
+  assert.match(html, /id="loginTab"/);
+  assert.match(html, /id="signupTab"/);
+  assert.match(html, /id="displayName"/);
+  assert.match(html, /id="confirmPassword"/);
+  assert.match(html, /id="forgotPassword"/);
+  assert.match(auth, /client\.auth\.signInWithPassword/);
+  assert.match(auth, /client\.auth\.signUp/);
+  assert.match(auth, /client\.auth\.resetPasswordForEmail/);
+  assert.match(auth, /client\.auth\.updateUser\(\{ password \}\)/);
+  assert.match(auth, /Passwords do not match/);
+  assert.doesNotMatch(html + auth, /HIKEYFX_SUPABASE_CONFIG|HikeyFX/i);
+  parse(auth, "auth/auth.js");
+});
+
 test("legacy trading route redirects visitors to the WORLDSERVA homepage", async () => {
   const html = await read("trading/index.html");
   assert.match(html, /location\.replace\("\.\.\/"\)/);
