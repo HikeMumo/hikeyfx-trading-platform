@@ -22,19 +22,50 @@ footer{border-top:1px solid var(--line);padding:30px 0 24px}.footer-main{display
 @media(max-width:850px){.hero-grid{grid-template-columns:1fr}.orbit{min-height:280px}.orbit-ring{width:240px;height:240px}.orbit-core{width:155px;height:155px}.service-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.vision-grid{gap:30px}.nav{gap:15px}}
 @media(max-width:620px){.wrap{width:min(100% - 32px,1180px)}.bar{height:62px}.menu{display:block}.nav{display:none;position:absolute;top:62px;left:0;right:0;background:#fff;border-bottom:1px solid var(--line);padding:16px;flex-direction:column;align-items:stretch}.nav.open{display:flex}.nav-cta{text-align:center}.hero{padding:58px 0 48px}.hero h1{letter-spacing:-2.4px;font-size:clamp(41px,12vw,58px)}.hero-copy{font-size:15px}.orbit{min-height:245px}.orbit-ring{width:215px;height:215px}.orbit-core{width:140px;height:140px}.strip-inner{justify-content:flex-start;gap:9px 24px}.strip-inner span{width:calc(50% - 12px)}section{padding:55px 0}.section-top{display:block}.section-top p{margin-top:14px}.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.service{min-height:145px;padding:16px 13px}.vision-grid{grid-template-columns:1fr}.principles{gap:0 15px}.steps{grid-template-columns:1fr;gap:24px}.join-inner{display:block}.join .btn{margin-top:20px}.footer-main{display:block}.footer-links{margin-top:20px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+
+/* WorldServa visual showcase */
+.photo-showcase{padding:8px 0 58px}
+.photo-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:180px 180px;gap:12px}
+.photo-tile{position:relative;overflow:hidden;min-height:150px;background:#f2f2f2}
+.photo-tile:first-child{grid-row:span 2}
+.photo-tile img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .45s ease}
+.photo-tile:hover img{transform:scale(1.04)}
+.photo-tile:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.photo-tile span{position:absolute;z-index:1;left:18px;bottom:15px;color:#fff;font-size:13px;font-weight:750;letter-spacing:.2px}
+.video-section{background:#fafafa;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.video-item{min-width:0}
+.video-frame{position:relative;aspect-ratio:16/9;background:#e9e9e9;overflow:hidden}
+.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-item h3{font-size:15px;margin:12px 0 4px}
+.video-item p{font-size:12px;color:#666;margin:0;line-height:1.7}
+.video-note{font-size:11px;color:#777;margin-top:22px;max-width:760px}
+@media(max-width:700px){.photo-showcase{padding:0 0 42px}.photo-grid{grid-template-columns:1fr 1fr;grid-template-rows:190px 130px;gap:8px}.photo-tile:first-child{grid-row:span 2}.photo-tile span{left:11px;bottom:10px;font-size:11px}.video-grid{grid-template-columns:1fr;gap:25px}}
+@media(prefers-reduced-motion:reduce){.photo-tile img{transition:none}}
+
 </style>
 </head>
 <body>
 <header><div class="wrap bar">
 <a class="brand" href="#" aria-label="Worldserva home"><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M5 6.5c4.5 2 9.5 2 14 0M5 17.5c4.5-2 9.5-2 14 0"/></svg></span>WORLDSERVA</a>
 <button class="menu" id="menuButton" aria-label="Open navigation" aria-expanded="false">☰</button>
-<nav class="nav" id="nav"><a href="services/">Browse live services</a><a href="#vision">Our vision</a><a href="#how">How it works</a><a href="auth/">Sign in</a><a class="nav-cta" href="auth/?mode=signup">Create account</a></nav>
+<nav class="nav" id="nav"><a href="services/">Browse live services</a><a href="#showcase">Watch services</a><a href="#vision">Our vision</a><a href="#how">How it works</a><a href="auth/">Sign in</a><a class="nav-cta" href="auth/?mode=signup">Create account</a></nav>
 </div></header>
 <main>
 <section class="hero"><div class="wrap hero-grid">
-<div><div class="eyebrow">A universal services ecosystem</div><h1>The world,<br><span>within reach.</span></h1><p class="hero-copy">One connected destination for discovering services, finding opportunities, connecting with people and bringing ideas to life — across industries, communities and borders.</p><div class="hero-actions"><a class="btn primary" href="#services">Explore the ecosystem <span aria-hidden="true">↗</span></a><a class="btn secondary" href="auth/?mode=signup">Create your account</a></div><p class="hero-note">A growing platform vision. Services will be introduced in carefully built stages.</p></div>
+<div><div class="eyebrow">A universal services ecosystem</div><h1>The world,<br><span>within reach.</span></h1><p class="hero-copy">Discover services, connect with trusted professionals and explore opportunities across everyday life, business, learning, travel and technology — all from one starting point.</p><div class="hero-actions"><a class="btn primary" href="#services">Explore the ecosystem <span aria-hidden="true">↗</span></a><a class="btn secondary" href="auth/?mode=signup">Create your account</a></div><p class="hero-note">A growing platform vision. Services will be introduced in carefully built stages.</p></div>
 <div class="orbit" aria-label="A connected world of services"><div class="orbit-ring"></div><div class="orbit-core"><div><strong>WORLDSERVA</strong><small>Everything connected</small></div></div><span class="orbit-label one">People · Business · Ideas</span><span class="orbit-label two">Services without borders</span></div>
 </div></section>
+
+<div class="photo-showcase" aria-label="Examples of services across the WorldServa ecosystem">
+ <div class="wrap photo-grid">
+  <div class="photo-tile"><img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=85" alt="Professionals collaborating in a modern workspace" loading="lazy"><span>Business & professional services</span></div>
+  <div class="photo-tile"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=85" alt="Fresh food prepared for customers" loading="lazy"><span>Food & hospitality</span></div>
+  <div class="photo-tile"><img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=900&q=85" alt="Home maintenance professional at work" loading="lazy"><span>Home & everyday help</span></div>
+  <div class="photo-tile"><img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=900&q=85" alt="Person using a laptop for digital work" loading="lazy"><span>Digital & learning services</span></div>
+  <div class="photo-tile"><img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=85" alt="Scenic travel destination" loading="lazy"><span>Travel & experiences</span></div>
+ </div>
+</div>
 <div class="strip"><div class="wrap strip-inner"><span><b>One destination</b> for discovery</span><span><b>Many industries</b> connected</span><span><b>Built to expand</b> continuously</span><span><b>Designed for everyone</b></span></div></div>
 <section id="services"><div class="wrap">
 <div class="section-top"><div><div class="eyebrow">Explore the ecosystem</div><h2>What do you need today?</h2></div><p>Search across a growing universe of service categories. This directory describes the platform's intended scope; individual services will become available as they are built and integrated.</p></div>
@@ -67,6 +98,19 @@ footer{border-top:1px solid var(--line);padding:30px 0 24px}.footer-main{display
 <article class="service" data-cat="money" data-search="donations charity fundraising causes community giving"><div class="service-icon"><svg viewBox="0 0 24 24"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.3a4.8 4.8 0 0 1 8.8 2.5Z"/></svg></div><h3>Giving & social impact</h3><p>Fundraising, donations, volunteering and causes.</p><span class="scope">Impact</span></article>
 </div><p class="empty" id="emptyState">No matching categories. Try another search.</p>
 </div></section>
+
+<section class="video-section" id="showcase">
+ <div class="wrap">
+  <div class="section-top"><div><div class="eyebrow">See services in action</div><h2>A world of services, brought to life.</h2></div><p>Explore examples of the kinds of work and experiences that can be discovered across a connected service platform.</p></div>
+  <div class="video-grid">
+   <article class="video-item"><div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/AkSwAc7ApNc" title="Cleaning services promotional video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><h3>Home & cleaning services</h3><p>Examples of home care, cleaning and practical everyday support.</p></article>
+   <article class="video-item"><div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/_12qqYFdPsE" title="Delivery and courier service promotional video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><h3>Delivery & logistics</h3><p>See how delivery and courier services connect people with what they need.</p></article>
+   <article class="video-item"><div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/DkCcJ-RyxrA" title="Online tutoring demonstration" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><h3>Education & online learning</h3><p>A demonstration of remote tutoring and digital learning experiences.</p></article>
+   <article class="video-item"><div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/4dLuKOCldu0" title="Zanzibar travel guide video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><h3>Travel & destination discovery</h3><p>Travel inspiration and destination information for people planning experiences.</p></article>
+  </div>
+  <p class="video-note">These are illustrative third-party YouTube videos, not content produced or endorsed by WORLDSERVA. Video playback requires an internet connection and may depend on the original uploader's embedding settings.</p>
+ </div>
+</section>
 <section class="vision" id="vision"><div class="wrap vision-grid"><div><div class="eyebrow">The idea behind WORLDSERVA</div><h2>Not another single-purpose app.</h2><p>WORLDSERVA is being designed as a connected ecosystem: a place where people can discover what they need, where providers can offer what they do, and where new services can be added over time. The ambition is broad; the build will be responsible, secure and phased.</p></div><div class="principles"><div class="principle"><b>Universal by design</b><span>Built to welcome many service categories and providers.</span></div><div class="principle"><b>Connected experiences</b><span>A consistent account and experience across supported services.</span></div><div class="principle"><b>Open to expansion</b><span>New modules can be introduced without rebuilding the whole platform.</span></div><div class="principle"><b>Trust before scale</b><span>Privacy, safety, compliance and reliability come first.</span></div></div></div></section>
 <section id="how"><div class="wrap"><div class="section-top"><div><div class="eyebrow">How the ecosystem grows</div><h2>One foundation. Many possibilities.</h2></div><p>WORLDSERVA will grow in stages so each service can be built, tested and supported properly.</p></div><div class="steps"><article class="step"><span class="num">01 / DISCOVER</span><h3>Find what you need</h3><p>Explore services, providers, products, knowledge and opportunities from one starting point.</p></article><article class="step"><span class="num">02 / CONNECT</span><h3>Reach the right people</h3><p>Connect with businesses, professionals, communities and service providers.</p></article><article class="step"><span class="num">03 / EXPAND</span><h3>Keep adding possibilities</h3><p>New categories and integrations can join the ecosystem as they become ready.</p></article></div></div></section>
 <section class="join"><div class="wrap join-inner"><div><div class="eyebrow">The beginning of something bigger</div><h2>Welcome to WORLDSERVA.</h2><p>One world. A growing universe of services.</p></div><a class="btn primary" href="portal/">Open your workspace ↗</a></div></section>
