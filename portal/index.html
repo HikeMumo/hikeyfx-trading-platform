@@ -16,6 +16,22 @@ main{padding:42px 0 70px}.hello{display:flex;justify-content:space-between;align
 .note{margin-top:26px;padding:16px 0;border-top:1px solid var(--line);color:#555;font-size:11px;line-height:1.7}.note b{color:#111}
 footer{border-top:1px solid var(--line);padding:22px 0;color:#777;font-size:10px}
 @media(max-width:800px){.catalog{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:580px){header{height:60px}.nav{gap:10px}.nav a:first-child{display:none}.wrap{width:calc(100% - 30px)}main{padding-top:30px}.quick{gap:12px}.quick b{font-size:11px}.quick span{font-size:10px}.section-head{display:block}.section-head p{margin-top:10px}.catalog{grid-template-columns:repeat(2,minmax(0,1fr))}.service{padding:14px 12px;min-height:132px}}
+
+/* WORLDSERVA seamless cream/black design system */
+:root{--ink:#000!important;--muted:#000!important;--line:transparent!important;color:#000!important;background:#fffdf5!important}
+html,body{background:#fffdf5!important;color:#000!important}
+body{scroll-behavior:smooth}
+*{box-shadow:none!important}
+header,.section,.results,.item,.quick,.hello,.join-panel,.shell,.workspace,.tile,.listing,.foot,.filters,.tabs,.grid,.card,.panel,.section-head,.search,.categories,.category,.step,.profile-section,.account-section{border-color:transparent!important;box-shadow:none!important}
+header,.section,.results,.quick,.hello,.join-panel,.shell,.workspace,.tile,.listing,.foot,.filters,.tabs,.grid,.card,.panel,.section-head,.search,.categories,.category,.step,.profile-section,.account-section{background-color:transparent!important}
+p,h1,h2,h3,h4,label,small,span,li,td,th,.muted,.hint,.intro,.sub,.lead,.empty,.readonly,.account-meta,.footer-note,.nav,.foot,.section p{color:#000}
+button,.btn,.filter,.signout,.password-toggle{box-shadow:none!important;border-color:transparent!important}
+.btn,.button,button.primary,.filter.active,.tabs button.active{background:transparent!important;color:var(--green,#16834a)!important;border-color:transparent!important}
+input,textarea,select{background:transparent!important;color:#000!important;border-color:transparent!important;border-bottom:1px solid #000!important;border-radius:0!important;box-shadow:none!important}
+input::placeholder,textarea::placeholder{color:#000!important;opacity:1}
+a{transition:color .18s ease,transform .18s ease}
+a:hover{color:var(--green,#16834a)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
