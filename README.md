@@ -7,6 +7,7 @@ WORLDSERVA is the new public-facing identity and long-term direction of this pro
 - `index.html` is the WORLDSERVA public homepage and service-category directory.
 - `assets/worldserva-mark.svg` is the WORLDSERVA globe mark.
 - `/auth/` provides account registration and sign-in.
+- `/account/` lets signed-in members update their display name, saved language preference and password.
 - `/services/` is the public directory of approved providers' published services.
 - `/provider/` is the authenticated provider workspace.
 - `/portal/` is the authenticated member workspace.
