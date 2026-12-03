@@ -169,3 +169,24 @@ test("provider and customer workspaces parse and expose private request messagin
   assert.match(member, /service_request_messages/);
   assert.match(member, /worldserva_update_service_request/);
 });
+
+
+test("WORLDSERVA account settings provide authenticated profile, language and password management", async () => {
+  const html = await read("account/index.html");
+  const js = await read("account/account.js");
+  const portal = await read("portal/index.html");
+  const provider = await read("provider/index.html");
+  assert.match(html, /Account settings/);
+  assert.match(html, /Preferred language/);
+  assert.match(html, /Kiswahili/);
+  assert.match(html, /Change password/);
+  assert.match(html, /signOut/);
+  assert.match(portal, /href="\.\.\/account\/">Account settings/);
+  assert.match(provider, /href="\.\.\/account\/">Account settings/);
+  parse(js, "account/account.js");
+  assert.match(js, /client\.auth\.updateUser\(\{data:/);
+  assert.match(js, /preferred_language/);
+  assert.match(js, /client\.auth\.updateUser\(\{password\}/);
+  assert.match(js, /password!==confirmation/);
+  assert.match(js, /client\.auth\.signOut\(\)/);
+});
