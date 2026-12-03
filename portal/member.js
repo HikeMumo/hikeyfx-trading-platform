@@ -1,5 +1,5 @@
 (() => {
-  const config = window.HIKEYFX_SUPABASE_CONFIG || {};
+  const config = window.WORLDSERVA_SUPABASE_CONFIG || {};
   const signOutButton = document.getElementById("signOut");
   const fail = message => {
     document.body.innerHTML = '<main style="max-width:560px;margin:12vh auto;padding:24px;font:15px system-ui;color:#111;background:#fff"><h1>WORLDSERVA</h1><p>' + message.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) + '</p><a href="../auth/">Return to account access</a></main>';
