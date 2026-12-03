@@ -41,4 +41,13 @@ canvas,svg,video,iframe,#hfx-rain{background:transparent!important;background-co
 <script src="../auth/config.js"></script>
 <script src="../trading/api-config.js"></script>
 <script src="./member.js"></script>
+
+<!-- HikeyFX strict pure-white interface: black readable typography, no dark panels/cards. -->
+<style id="hikeyfx-strict-white">
+html,html body,body{background:#fff!important;background-color:#fff!important;color:#000!important}
+body *{color:#000!important;background-color:#fff!important;background-image:none!important;border-color:transparent!important;box-shadow:none!important;text-shadow:none!important}
+body *::before,body *::after{color:#000!important;background-color:#fff!important;background-image:none!important;box-shadow:none!important}
+canvas,canvas#chart,canvas#hfx-rain,svg,video,iframe{background:transparent!important;background-color:transparent!important;background-image:none!important}
+#hfx-rain{position:fixed!important;inset:0!important;pointer-events:none!important;z-index:2147482000!important;background:transparent!important}
+</style>
 </body></html>
