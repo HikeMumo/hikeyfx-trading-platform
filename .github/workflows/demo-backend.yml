@@ -8,7 +8,8 @@ on:
       - main
       - development/phase-1-foundation
     paths:
-      - "index.html"\n      - "backend/**"
+      - "index.html"
+      - "backend/**"
       - "auth/**"
       - "portal/**"
       - "admin/**"
@@ -20,6 +21,7 @@ on:
       - main
       - development/phase-1-foundation
     paths:
+      - "index.html"
       - "backend/**"
       - "auth/**"
       - "portal/**"
