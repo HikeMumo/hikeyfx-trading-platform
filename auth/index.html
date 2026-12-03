@@ -41,7 +41,23 @@
     [hidden]{display:none!important}
     @media(max-width:480px){body{padding:24px 20px}.brand{margin-bottom:28px}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
-  </style>
+  
+/* WORLDSERVA seamless cream/black design system */
+:root{--ink:#000!important;--muted:#000!important;--line:transparent!important;color:#000!important;background:#fffdf5!important}
+html,body{background:#fffdf5!important;color:#000!important}
+body{scroll-behavior:smooth}
+*{box-shadow:none!important}
+header,.section,.results,.item,.quick,.hello,.join-panel,.shell,.workspace,.tile,.listing,.foot,.filters,.tabs,.grid,.card,.panel,.section-head,.search,.categories,.category,.step,.profile-section,.account-section{border-color:transparent!important;box-shadow:none!important}
+header,.section,.results,.quick,.hello,.join-panel,.shell,.workspace,.tile,.listing,.foot,.filters,.tabs,.grid,.card,.panel,.section-head,.search,.categories,.category,.step,.profile-section,.account-section{background-color:transparent!important}
+p,h1,h2,h3,h4,label,small,span,li,td,th,.muted,.hint,.intro,.sub,.lead,.empty,.readonly,.account-meta,.footer-note,.nav,.foot,.section p{color:#000}
+button,.btn,.filter,.signout,.password-toggle{box-shadow:none!important;border-color:transparent!important}
+.btn,.button,button.primary,.filter.active,.tabs button.active{background:transparent!important;color:var(--green,#16834a)!important;border-color:transparent!important}
+input,textarea,select{background:transparent!important;color:#000!important;border-color:transparent!important;border-bottom:1px solid #000!important;border-radius:0!important;box-shadow:none!important}
+input::placeholder,textarea::placeholder{color:#000!important;opacity:1}
+a{transition:color .18s ease,transform .18s ease}
+a:hover{color:var(--green,#16834a)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
   <main class="shell">
