@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Sign in or create your WORLDSERVA account to access your connected services workspace.">
   <title>WORLDSERVA | Sign in or create an account</title>
-  <link rel="icon" type="image/svg+xml" href="../assets/worldserva-mark.svg">
+  
   <style>
     :root{color-scheme:light;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--ink:#111;--muted:#666;--line:#e5e5e5;--green:#16834a}
     *{box-sizing:border-box}
@@ -28,7 +28,7 @@
     .password-wrap{position:relative}
     .password-wrap input{padding-right:50px}
     .password-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;border:0;background:#fff;color:#444;cursor:pointer}
-    .password-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .password-toggle{color:#16834a;font-size:10px;font-weight:850;letter-spacing:.5px}
     .forgot{display:block;margin:11px 0 0 auto;padding:0;border:0;background:#fff;color:#555;font:inherit;font-size:11px;text-decoration:underline;cursor:pointer}\n    .forgot:hover{color:var(--green)}\n    .submit{width:100%;min-height:48px;margin-top:22px;padding:12px 16px;background:#111;color:#fff;border:1px solid #111;border-radius:3px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
     .submit:hover:not(:disabled){background:#303030}
     .submit:disabled{opacity:.55;cursor:wait}
@@ -40,7 +40,7 @@
     .back:hover{color:var(--green)}
     [hidden]{display:none!important}
     @media(max-width:480px){body{padding:24px 20px}.brand{margin-bottom:28px}}
-    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+    .brand,.back,.forgot,.password-toggle{color:#16834a!important}\n    .status[data-kind="error"]{color:#b42323!important}\n    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
   
 /* WORLDSERVA seamless cream/black design system */
 :root{--ink:#000!important;--muted:#000!important;--line:transparent!important;color:#000!important;background:#fffdf5!important}
@@ -62,7 +62,7 @@ a:hover{color:var(--green,#16834a)}
 <body>
   <main class="shell">
     <a class="brand" href="../index.html" aria-label="WORLDSERVA home">
-      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M5 6.5c4.5 2 9.5 2 14 0M5 17.5c4.5-2 9.5-2 14 0"/></svg></span>
+      
       WORLDSERVA
     </a>
     <section>
@@ -84,7 +84,7 @@ a:hover{color:var(--green,#16834a)}
         <div class="password-wrap">
           <input id="password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="At least 8 characters">
           <button class="password-toggle" id="passwordToggle" type="button" aria-label="Show password" aria-pressed="false">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            SHOW
           </button>
         </div>
         <button class="forgot" id="forgotPassword" type="button">Forgot password?</button>
@@ -97,7 +97,7 @@ a:hover{color:var(--green,#16834a)}
       <div class="status" id="status" role="status" aria-live="polite"></div>
       <p class="fine">Create an account to begin your WORLDSERVA journey. Service features are introduced as the platform develops.</p>
     </section>
-    <a class="back" href="../index.html">← Back to WORLDSERVA</a>
+    <a class="back" href="../index.html">BACK TO WORLDSERVA</a>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config.js"></script>
