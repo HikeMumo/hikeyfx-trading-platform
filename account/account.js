@@ -1,5 +1,5 @@
 (() => {
-  const config=window.HIKEYFX_SUPABASE_CONFIG||{};
+  const config=window.WORLDSERVA_SUPABASE_CONFIG||{};
   const $=id=>document.getElementById(id);
   const setStatus=(id,message,error=false)=>{$(id).textContent=message;$(id).classList.toggle("error",error);};
   if(!window.supabase||!config.url||!config.publishableKey){
