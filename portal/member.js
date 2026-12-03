@@ -11,6 +11,29 @@
   const client = window.supabase.createClient(config.url, config.publishableKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
+  async function loadPublishedServices(client) {
+    const target = document.getElementById("liveListings");
+    if (!target) return;
+    const { data, error } = await client.from("service_listings")
+      .select("id,title,description,service_region,country_code,city,price_model,price_amount,currency,provider_profiles(public_name),service_categories(name)")
+      .eq("status", "published").order("created_at", { ascending: false }).limit(12);
+    if (error) {
+      target.textContent = "Published services will appear here when the marketplace database is enabled.";
+      return;
+    }
+    if (!data.length) {
+      target.textContent = "No services have been published yet. Provider submissions will appear here after moderation.";
+      return;
+    }
+    const escape = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    target.innerHTML = data.map(item => {
+      const provider = item.provider_profiles?.public_name || "Verified provider";
+      const category = item.service_categories?.name || "Service";
+      const location = [item.city, item.country_code].filter(Boolean).join(", ") || item.service_region;
+      const price = ["fixed","hourly"].includes(item.price_model) ? escape(item.currency) + " " + escape(item.price_amount) + " · " + escape(item.price_model) : escape(item.price_model);
+      return '<article class="service"><h3>' + escape(item.title) + '</h3><p>' + escape(item.description) + '</p><p>' + escape(category) + ' · ' + escape(provider) + ' · ' + escape(location) + '</p><span class="state">' + price + '</span></article>';
+    }).join("");
+  }
   client.auth.getSession().then(({ data, error }) => {
     if (error || !data.session) {
       window.location.replace("../auth/");
@@ -23,6 +46,7 @@
     if (nameNode) nameNode.textContent = firstName ? ", " + firstName : ".";
     const emailNode = document.getElementById("accountEmail");
     if (emailNode) emailNode.textContent = user.email || "Signed-in account";
+    loadPublishedServices(client);
     if (signOutButton) signOutButton.addEventListener("click", async () => {
       signOutButton.disabled = true;
       signOutButton.textContent = "Signing out…";
