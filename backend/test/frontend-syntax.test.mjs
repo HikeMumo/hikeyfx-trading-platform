@@ -117,3 +117,13 @@ test("WORLDSERVA moderation migration is admin-gated and audited", async () => {
   assert.match(sql, /insert into public\.audit_events/);
   assert.match(sql, /revoke all on function public\.worldserva_moderation_queue\(\) from public, anon/);
 });
+
+test("member workspace loads only published provider listings into live marketplace", async () => {
+  const html = await read("portal/index.html");
+  const js = await read("portal/member.js");
+  assert.match(html, /id="liveListings"/);
+  parse(js, "portal/member.js");
+  assert.match(js, /\.eq\("status", "published"\)/);
+  assert.match(js, /provider_profiles\(public_name\)/);
+  assert.match(js, /service_categories\(name\)/);
+});
