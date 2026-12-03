@@ -2,20 +2,23 @@
   "use strict";
 
   const config = window.WORLDSERVA_SUPABASE_CONFIG || {};
-  const status = document.getElementById("status");
-  const form = document.getElementById("authForm");
-  const submit = document.getElementById("submitButton");
-  const loginTab = document.getElementById("loginTab");
-  const signupTab = document.getElementById("signupTab");
-  const nameField = document.getElementById("nameField");
-  const displayNameInput = document.getElementById("displayName");
-  const confirmField = document.getElementById("confirmField");
-  const confirmPasswordInput = document.getElementById("confirmPassword");
-  const passwordInput = document.getElementById("password");
-  const passwordToggle = document.getElementById("passwordToggle");
-  const heading = document.getElementById("heading");
-  const intro = document.getElementById("intro");
-  const emailInput = document.getElementById("email");
+  const $ = id => document.getElementById(id);
+  const status = $("status");
+  const form = $("authForm");
+  const submit = $("submitButton");
+  const loginTab = $("loginTab");
+  const signupTab = $("signupTab");
+  const tabs = document.querySelector(".tabs");
+  const nameField = $("nameField");
+  const displayNameInput = $("displayName");
+  const confirmField = $("confirmField");
+  const confirmPasswordInput = $("confirmPassword");
+  const passwordInput = $("password");
+  const passwordToggle = $("passwordToggle");
+  const forgotPassword = $("forgotPassword");
+  const heading = $("heading");
+  const intro = $("intro");
+  const emailInput = $("email");
 
   let mode = "login";
   let client = null;
@@ -31,25 +34,31 @@
   };
 
   const setMode = nextMode => {
-    mode = nextMode === "signup" ? "signup" : "login";
+    mode = ["signup", "recovery"].includes(nextMode) ? nextMode : "login";
     const signup = mode === "signup";
+    const recovery = mode === "recovery";
+    const login = mode === "login";
 
-    loginTab.classList.toggle("active", !signup);
+    tabs.hidden = recovery;
+    loginTab.classList.toggle("active", login);
     signupTab.classList.toggle("active", signup);
-    loginTab.setAttribute("aria-selected", String(!signup));
+    loginTab.setAttribute("aria-selected", String(login));
     signupTab.setAttribute("aria-selected", String(signup));
 
     nameField.hidden = !signup;
-    confirmField.hidden = !signup;
+    confirmField.hidden = !(signup || recovery);
+    forgotPassword.hidden = !login;
     displayNameInput.required = signup;
-    confirmPasswordInput.required = signup;
-    passwordInput.autocomplete = signup ? "new-password" : "current-password";
+    confirmPasswordInput.required = signup || recovery;
+    passwordInput.autocomplete = signup || recovery ? "new-password" : "current-password";
 
-    heading.textContent = signup ? "Create your account" : "Welcome back";
+    heading.textContent = signup ? "Create your account" : recovery ? "Reset your password" : "Welcome back";
     intro.textContent = signup
       ? "Create your WORLDSERVA account to get started."
-      : "Sign in to your WORLDSERVA workspace.";
-    submit.textContent = signup ? "Create account" : "Sign in";
+      : recovery
+        ? "Choose a new password for your WORLDSERVA account."
+        : "Sign in to your WORLDSERVA workspace.";
+    submit.textContent = signup ? "Create account" : recovery ? "Update password" : "Sign in";
     setStatus("");
   };
 
@@ -95,9 +104,35 @@
 
   loginTab.addEventListener("click", () => setMode("login"));
   signupTab.addEventListener("click", () => setMode("signup"));
-  if (new URLSearchParams(window.location.search).get("mode") === "signup") {
-    setMode("signup");
-  }
+
+  forgotPassword.addEventListener("click", async () => {
+    const email = emailInput.value.trim().toLowerCase();
+    if (!emailInput.checkValidity() || !email) {
+      emailInput.focus();
+      setStatus("Enter your email address first, then choose Forgot password.", "error");
+      return;
+    }
+
+    forgotPassword.disabled = true;
+    setStatus("Sending password reset instructions…");
+    try {
+      const { error } = await client.auth.resetPasswordForEmail(email, {
+        redirectTo: new URL("./", window.location.href).href
+      });
+      if (error) throw error;
+      setStatus("If an account exists for this email, password reset instructions have been sent.", "success");
+    } catch (error) {
+      setStatus(friendlyError(error), "error");
+    } finally {
+      forgotPassword.disabled = false;
+    }
+  });
+
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const queryParams = new URLSearchParams(window.location.search);
+  const isRecoveryLink = hashParams.get("type") === "recovery" || queryParams.get("type") === "recovery";
+  if (isRecoveryLink) setMode("recovery");
+  else if (queryParams.get("mode") === "signup") setMode("signup");
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
@@ -107,7 +142,7 @@
     const password = passwordInput.value;
     const displayName = displayNameInput.value.trim();
 
-    if (!emailInput.checkValidity()) {
+    if (mode !== "recovery" && !emailInput.checkValidity()) {
       emailInput.focus();
       setStatus("Enter a valid email address.", "error");
       return;
@@ -122,16 +157,26 @@
       setStatus("Enter your full name to create an account.", "error");
       return;
     }
-    if (mode === "signup" && password !== confirmPasswordInput.value) {
+    if ((mode === "signup" || mode === "recovery") && password !== confirmPasswordInput.value) {
       confirmPasswordInput.focus();
       setStatus("The passwords do not match. Please check them.", "error");
       return;
     }
 
     setBusy(true);
-    setStatus(mode === "signup" ? "Creating your account…" : "Signing you in…");
+    setStatus(mode === "signup" ? "Creating your account…" : mode === "recovery" ? "Updating your password…" : "Signing you in…");
 
     try {
+      if (mode === "recovery") {
+        const { error } = await client.auth.updateUser({ password });
+        if (error) throw error;
+        form.reset();
+        window.history.replaceState(null, "", window.location.pathname);
+        setMode("login");
+        setStatus("Your password has been updated. Sign in with your new password.", "success");
+        return;
+      }
+
       if (mode === "signup") {
         const { data, error } = await client.auth.signUp({
           email,
@@ -172,7 +217,7 @@
   });
 
   client.auth.getSession().then(async ({ data, error }) => {
-    if (error || !data.session) return;
+    if (error || !data.session || isRecoveryLink) return;
     try {
       await bootstrapMember();
       window.location.assign("../portal/");
