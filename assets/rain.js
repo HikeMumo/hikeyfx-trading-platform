@@ -40,6 +40,13 @@
       var d=drops[i];
       d.x+=d.drift*dt;d.y+=d.speed*dt;
       if(d.y-d.len>h||d.x<-30||d.x>w+30){drops[i]=makeDrop(false);continue}
+      /* Keep rain off the live chart: droplets crossing the chart are hidden, then resume below it. */
+      var chart=document.querySelector(".chartwrap");
+      if(chart){
+        var cr=chart.getBoundingClientRect();
+        var chartTop=cr.top,chartBottom=cr.bottom,chartLeft=cr.left,chartRight=cr.right;
+        if(d.x>=chartLeft-d.width&&d.x<=chartRight+d.width&&d.y+d.len>=chartTop&&d.y-d.len<=chartBottom){continue;}
+      }
       var edge=Math.min(d.x,w-d.x,d.y,h-d.y);
       var fade=Math.max(.18,Math.min(1,edge/115));
       var a=d.alpha*fade;
