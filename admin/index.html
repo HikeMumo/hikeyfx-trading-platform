@@ -60,4 +60,15 @@ client.auth.getSession().then(async result=>{
  const signout=node("button","Sign out");signout.style.cssText="border:1px solid #3b4b61;background:#17253b;color:#eef4ff;padding:8px 12px;border-radius:8px;cursor:pointer";signout.onclick=async()=>{await client.auth.signOut();window.location.replace("../auth/")};document.querySelector(".top").append(signout);
 }).catch(error=>denied(error.message||"Administrator access could not be verified."));
 })();
-</script></body></html>
+</script><script src="../assets/rain.js" defer></script>
+
+<!-- HikeyFX enforced pure-white surface and high-contrast black typography -->
+<style id="hikeyfx-strict-white">
+:root{color-scheme:light!important;background:#fff!important;color:#000!important}
+html,body{background:#fff!important;background-color:#fff!important;background-image:none!important;color:#000!important}
+body *{color:#000!important;background-color:#fff!important;background-image:none!important;box-shadow:none!important;text-shadow:none!important;border-color:transparent!important}
+body *::before,body *::after{color:#000!important;background-color:#transparent!important;background-image:none!important;box-shadow:none!important}
+canvas,svg,video,iframe{background:transparent!important;background-color:transparent!important;background-image:none!important}
+#hfx-rain{position:fixed!important;inset:0!important;pointer-events:none!important;z-index:2147482000!important;background:transparent!important}
+</style>
+</body></html>
