@@ -2,6 +2,14 @@ const MAX_MESSAGE_CHARS = 3000;
 const MAX_HISTORY_ITEMS = 12;
 const MAX_HISTORY_CHARS = 3000;
 
+// Environment variables can accidentally contain invisible direction marks
+// when copied from formatted text. Fetch headers must contain ByteString data.
+function cleanHeaderValue(value) {
+  return String(value ?? "")
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g, "")
+    .trim();
+}
+
 function extractOutputText(payload) {
   if (typeof payload?.output_text === "string" && payload.output_text.trim()) return payload.output_text.trim();
   const chunks = [];
@@ -21,7 +29,8 @@ export function createWorldservaAIHandler({
 } = {}) {
   return async function handleWorldservaAI(req, res, readJson, send) {
     if (req.method !== "POST" || new URL(req.url, "http://localhost").pathname !== "/api/v1/worldserva/ai/chat") return false;
-    if (!apiKey) {
+    const safeApiKey = cleanHeaderValue(apiKey);
+    if (!safeApiKey) {
       console.error("[WORLDSERVA AI] OPENAI_API_KEY is missing from the backend environment.");
       return send(res, 503, { ok: false, error: "WORLDSERVA AI is not configured on its server yet." });
     }
@@ -47,7 +56,7 @@ export function createWorldservaAIHandler({
 
       const upstream = await fetchImpl("https://api.openai.com/v1/responses", {
         method: "POST",
-        headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
+        headers: { authorization: `Bearer ${safeApiKey}`, "content-type": "application/json" },
         body: JSON.stringify({
           model,
           instructions: "You are WORLDSERVA AI, a helpful, respectful assistant for a global services and opportunities marketplace. Give clear, practical answers. Do not claim a marketplace service is available unless confirmed. Do not request passwords, API keys, or payment card secrets.",
