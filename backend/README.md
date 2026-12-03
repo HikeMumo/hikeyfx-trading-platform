@@ -15,17 +15,25 @@ Set these environment variables on the backend host:
 
 - `SUPABASE_URL`
 - `SUPABASE_PUBLISHABLE_KEY`
-- `TRADERMADE_API_KEY` (optional; existing live quote and historical fallback provider)\n- `TWELVE_DATA_API_KEY` (preferred historical candle provider; when set, chart history requests use Twelve Data instead of TraderMade)
+- `TRADERMADE_API_KEY` (optional; existing live quote and historical fallback provider)
+- `TWELVE_DATA_API_KEY` (preferred historical candle provider; when set, chart history requests use Twelve Data instead of TraderMade)
 
 Never put a Supabase secret/service-role key or TraderMade key in browser code or Git.
 
-## Historical chart data\n\nWhen `TWELVE_DATA_API_KEY` is configured, the authenticated candle route uses Twelve Data for mapped FX and precious-metal symbols. Native provider intervals are used where available; other supported chart periods are aggregated from genuine lower-timeframe OHLC records. Unsupported instruments and provider-plan restrictions are reported instead of generating placeholder candles. The current adapter maps EURUSD, GBPUSD, AUDUSD, USDJPY, USDCHF, USDCAD, NZDUSD, XAUUSD and XAGUSD. Index CFDs are not mapped yet and need a verified data symbol/provider entitlement before they can show history.\n\nTwelve Data's plan and display licensing must match the intended HikeyFX audience and use; a working API key alone does not establish permission to redistribute market data.\n\n## Routes
+## Historical chart data
+
+When `TWELVE_DATA_API_KEY` is configured, the authenticated candle route uses Twelve Data for mapped FX and precious-metal symbols. Native provider intervals are used where available; other supported chart periods are aggregated from genuine lower-timeframe OHLC records. Unsupported instruments and provider-plan restrictions are reported instead of generating placeholder candles. The current adapter maps EURUSD, GBPUSD, AUDUSD, USDJPY, USDCHF, USDCAD, NZDUSD, XAUUSD and XAGUSD. Index CFDs are not mapped yet and need a verified data symbol/provider entitlement before they can show history.
+
+Twelve Data's plan and display licensing must match the intended HikeyFX audience and use; a working API key alone does not establish permission to redistribute market data.
+
+## Routes
 
 - `GET /health` (returns process status and safe booleans indicating Supabase persistence and market-data configuration; it does not probe the database or validate provider credentials)
 - `GET /api/v1/demo/account`
 - `GET /api/v1/demo/positions`
 - `GET /api/v1/demo/history`
-- `GET /api/v1/market/quotes`\n- `GET /api/v1/market/candles`
+- `GET /api/v1/market/quotes`
+- `GET /api/v1/market/candles`
 - `GET /api/v1/execution/status` (authenticated; reports fail-closed gateway readiness)
 - `POST /api/v1/execution/orders` (authenticated; disabled unless the live gateway and every required production dependency are injected)
 - `POST /api/v1/demo/orders`
@@ -33,7 +41,11 @@ Never put a Supabase secret/service-role key or TraderMade key in browser code o
 
 All non-health routes require a verified Supabase access token. When Supabase configuration and a bearer token are present, demo account reads and order/close operations use the persistent Supabase RPC functions. Tests can inject a repository adapter. The no-token injected-test path retains the in-memory engine.
 
-## WORLDSERVA account migration\n\nApply `../supabase/migrations/0019_worldserva_member_bootstrap.sql` before enabling the new account-access flow. It creates only the authenticated member profile and deliberately does not create legacy trading accounts. This migration is committed source code and has not been applied to hosted Supabase by this code change.\n\n## Database migrations
+## WORLDSERVA account migration
+
+Apply `../supabase/migrations/0019_worldserva_member_bootstrap.sql` before enabling the new account-access flow. It creates only the authenticated member profile and deliberately does not create legacy trading accounts. This migration is committed source code and has not been applied to hosted Supabase by this code change.
+
+## Database migrations
 
 Apply `../supabase/migrations/0006_persistent_demo_trading.sql` after migrations 0001–0005. Apply `../supabase/migrations/0007_admin_access_foundation.sql` for the manually controlled admin membership foundation, then apply `../supabase/migrations/0008_demo_execution_quote_hardening.sql`. Migration 0008 is critical: it revokes the older price-trusting RPCs and installs versioned `_v2` RPCs. The backend only calls those hardened functions, so updated backend deployments fail closed until migration 0008 exists. The new functions protect fixed demo execution quotes and ignore caller-supplied entry prices, contract sizes, leverage and exit prices. It also adds stricter stop-loss/take-profit validation. Migration 0006 seeds a limited set of demo instruments and adds authenticated, member-scoped snapshot, order and close RPCs. The RPCs derive the user from `auth.uid()`, enforce demo-account ownership, lock the account balance for margin checks, append trade events and use idempotency keys for order submissions.
 
