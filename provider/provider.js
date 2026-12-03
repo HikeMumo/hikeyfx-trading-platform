@@ -1,5 +1,5 @@
 (() => {
-  const cfg=window.HIKEYFX_SUPABASE_CONFIG||{};
+  const cfg=window.WORLDSERVA_SUPABASE_CONFIG||{};
   const $=id=>document.getElementById(id);
   const setStatus=(id,msg,error=false)=>{$(id).textContent=msg;$(id).classList.toggle("error",error);};
   const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
