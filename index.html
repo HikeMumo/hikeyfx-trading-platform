@@ -21,6 +21,29 @@ footer{border:0;padding:27px 0}.footer-inner{display:flex;justify-content:space-
 @media(max-width:680px){.wrap{width:calc(100% - 32px)}header{height:66px}.nav{display:none}.brand{font-size:16px}.brand img{width:31px;height:31px}.actions{gap:7px}.actions .btn{min-height:38px;padding:0 11px;font-size:10px}.hero{padding:42px 0 45px}.hero-grid{grid-template-columns:1fr;gap:35px}.hero-copy{max-width:600px}h1{font-size:clamp(43px,12vw,62px);letter-spacing:-3px}.lead{font-size:13px}.visual{min-height:345px}.visual:before{width:300px;height:300px}.visual:after{width:220px;height:220px}.visual-content{width:86%}.section-head{align-items:flex-start;flex-direction:column;gap:14px}.categories{grid-template-columns:repeat(2,minmax(0,1fr))}.category{min-height:160px;padding:17px}.steps{grid-template-columns:1fr;gap:28px}.step{padding-top:16px}.join{padding:50px 0}.join-panel{align-items:flex-start;flex-direction:column;padding:30px 23px}.join-panel h2{font-size:35px}.footer-inner{align-items:flex-start;flex-direction:column}.footer-links{flex-wrap:wrap}}
 @media(max-width:380px){.actions .light{display:none}.categories{grid-template-columns:1fr}.visual{min-height:320px}.float-tag.one{left:2%}.float-tag.two{right:2%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+
+/* Seamless navigation and image-led layout refinements */
+.visual:before,.visual:after{display:none!important}
+.category{padding:0!important;min-height:0!important}
+.category .icon{height:clamp(125px,16vw,185px);margin-bottom:16px;transition:transform .35s ease}
+.category:hover .icon{transform:scale(1.025)}
+.btn{border:0!important;border-radius:999px!important;background:#000!important;color:#fff!important;transition:transform .22s ease,opacity .22s ease!important}
+.btn.light{background:transparent!important;color:#000!important}
+.btn.green{background:#16834a!important;color:#fff!important}
+.btn:hover{opacity:.88;transform:translateY(-2px)}
+.ws-menu-toggle{display:none;align-items:center;justify-content:center;gap:7px;border:0;background:transparent;color:#000;padding:10px 2px;font:750 11px Inter,system-ui,sans-serif;cursor:pointer}
+.ws-menu-toggle svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.ws-mobile-nav{display:none}
+@media(max-width:680px){
+ .ws-menu-toggle{display:flex}
+ header{position:relative;z-index:50}
+ .ws-mobile-nav{position:absolute;top:66px;left:0;right:0;z-index:60;background:#fffdf5;padding:14px 16px 18px;display:none;flex-direction:column;gap:16px}
+ .ws-mobile-nav.open{display:flex}
+ .ws-mobile-nav a{padding:5px 0;font-size:13px;font-weight:700;color:#000}
+ .ws-mobile-nav a:active{color:#16834a}
+ .actions .light{display:inline-flex!important}
+}
+@media(max-width:360px){.actions .light{display:none!important}}
 </style>
 </head>
 <body>
@@ -28,6 +51,8 @@ footer{border:0;padding:27px 0}.footer-inner{display:flex;justify-content:space-
  <div class="wrap bar">
   <a class="brand" href="./" aria-label="WORLDSERVA home"><img src="./assets/worldserva-mark.svg" alt="">WORLDSERVA</a>
   <nav class="nav" aria-label="Main navigation"><a href="#discover">Discover</a><a href="./services/">Services</a><a href="#how">How it works</a></nav>
+  <button class="ws-menu-toggle" id="wsMenuToggle" type="button" aria-expanded="false" aria-controls="wsMobileNav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menu</span></button>
+  <nav class="ws-mobile-nav" id="wsMobileNav" aria-label="Mobile navigation"><a href="#discover">Discover</a><a href="./services/">Explore services</a><a href="#how">How it works</a><a href="./auth/">Sign in</a><a href="./auth/?mode=signup">Get started</a></nav>
   <div class="actions"><a class="btn light" href="./auth/">Sign in</a><a class="btn" href="./auth/?mode=signup">Get started ↗</a></div>
  </div>
 </header>
@@ -110,5 +135,14 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.con
 })();
 </script>
 
+
+<script>
+(()=>{const toggle=document.getElementById('wsMenuToggle'),nav=document.getElementById('wsMobileNav');if(!toggle||!nav)return;
+function setOpen(open){nav.classList.toggle('open',open);toggle.setAttribute('aria-expanded',String(open));}
+toggle.addEventListener('click',()=>setOpen(!nav.classList.contains('open')));
+nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>setOpen(false)));
+document.addEventListener('keydown',event=>{if(event.key==='Escape')setOpen(false)});
+})();
+</script>
 </body>
 </html>
