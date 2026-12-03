@@ -38,7 +38,7 @@ test("account access JavaScript parses and routes members to the WORLDSERVA work
   parse(member, "portal/member.js");
   assert.match(auth, /emailRedirectTo: new URL\("\.\.\/portal\//);
   assert.match(auth, /window\.location\.assign\("\.\.\/portal\/"\)/);
-  assert.doesNotMatch(auth, /bootstrap_member/);
+  assert.match(auth, /worldserva_bootstrap_member/);\n  assert.doesNotMatch(auth, /hikeyfx_bootstrap_member/);
   assert.match(member, /client\.auth\.getSession\(\)/);
   assert.match(member, /client\.auth\.signOut\(\)/);
 });
@@ -56,4 +56,12 @@ test("restricted admin page inline JavaScript parses", async () => {
   const end = html.indexOf("</script>", start);
   assert.ok(start >= 0 && end > start, "expected an inline admin script");
   parse(html.slice(start + 8, end), "admin-inline.js");
+});
+
+test("WORLDSERVA profile bootstrap does not provision legacy trading accounts", async () => {
+  const migration = await read("supabase/migrations/0019_worldserva_member_bootstrap.sql");
+  assert.match(migration, /worldserva_bootstrap_member/);
+  assert.match(migration, /insert into public\.profiles/);
+  assert.doesNotMatch(migration, /trading_accounts|demo_orders|ledger_entries|deposit|withdrawal/i);
+  assert.match(migration, /grant execute on function public\.worldserva_bootstrap_member\(\) to authenticated/);
 });
