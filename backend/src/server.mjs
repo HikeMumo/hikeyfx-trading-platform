@@ -8,6 +8,7 @@ import { createSupabaseDemoRepository } from "./supabase.mjs";
 import { ExecutionGateway } from "./execution-gateway.mjs";
 import { createSupabaseExecutionRepository } from "./execution-persistence.mjs";
 import { createHttpCounterpartyAdapter } from "./http-counterparty-adapter.mjs";
+import { createWorldservaAIHandler } from "./worldserva-ai.mjs";
 
 const HOST = "0.0.0.0";
 const PORT = Number(process.env.PORT || 8787);
@@ -149,6 +150,11 @@ export function createApp(engine = null, marketData = fetchTraderMadeQuotes, aut
       });
       return res.end();
     }
+    if (req.method === "POST" && url.pathname === "/api/v1/worldserva/ai/chat") {
+      const aiHandler = createWorldservaAIHandler();
+      return aiHandler(req, res, readJson, send);
+    }
+
     if (req.method === "GET" && url.pathname === "/health") {
       return send(res, 200, { ok: true, status: "alive", service: "hikeyfx-api", mode: "demo-with-live-gateway-disabled-until-ready", checks: { supabaseConfigured: Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY), persistentDemoConfigured: Boolean(demoRepository), marketDataConfigured: Boolean(process.env.TRADERMADE_API_KEY || process.env.TWELVE_DATA_API_KEY), historicalDataProvider: process.env.TWELVE_DATA_API_KEY ? "twelve-data" : process.env.TRADERMADE_API_KEY ? "tradermade" : "not-configured" } });
     }
