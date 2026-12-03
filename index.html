@@ -213,12 +213,11 @@ body{background:var(--bg);color:var(--text)}
 
 <script src="assets/rain.js" defer></script>
 
-<!-- HikeyFX enforced pure-white surface and high-contrast black typography -->
+<!-- HikeyFX strict white override -->
 <style id="hikeyfx-strict-white">
-:root{color-scheme:light!important;background:#fff!important;color:#000!important}
-html,body{background:#fff!important;background-color:#fff!important;background-image:none!important;color:#000!important}
-body *{color:#000!important;background-color:#fff!important;background-image:none!important;box-shadow:none!important;text-shadow:none!important;border-color:transparent!important}
-body *::before,body *::after{color:#000!important;background-color:#fff!important;background-image:none!important;box-shadow:none!important}
+:root,html,body{color-scheme:light!important;background:#fff!important;background-color:#fff!important;background-image:none!important;color:#000!important}
+body,body *{color:#000!important;background:#fff!important;background-color:#fff!important;background-image:none!important;box-shadow:none!important;text-shadow:none!important;border-color:transparent!important;outline-color:transparent!important;filter:none!important}
+body *::before,body *::after{color:#000!important;background:#fff!important;background-color:#fff!important;background-image:none!important;box-shadow:none!important;text-shadow:none!important;border-color:transparent!important;filter:none!important}
 canvas,svg,video,iframe{background:transparent!important;background-color:transparent!important;background-image:none!important}
 #hfx-rain{position:fixed!important;inset:0!important;pointer-events:none!important;z-index:2147482000!important;background:transparent!important}
 </style>
