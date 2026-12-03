@@ -333,10 +333,15 @@ body .up,body .down,body .api-status.online{color:#000!important;}
 </style>
 
 <style id="hikeyfx-chart-settings-reset">
-/* Reset the Chart and Settings destinations to empty canvases for rebuilding. */
-body[data-view="charts"] .maincol > * { display:none !important; }
-body[data-view="charts"] .maincol { display:block !important; min-height:calc(100dvh - 170px) !important; background:#fff !important; }
-body[data-view="settings"] #settingsPanel > * { display:none !important; }
-body[data-view="settings"] #settingsPanel { display:block !important; min-height:calc(100dvh - 170px) !important; background:#fff !important; border:0 !important; box-shadow:none !important; }
+/* Empty Chart and Settings canvases: high-specificity overrides for previous workspace rules. */
+body[data-view="charts"] .layout .maincol > .markethead,
+body[data-view="charts"] .layout .maincol > .chartpanel,
+body[data-view="charts"] .layout .maincol > .below { display:none !important; visibility:hidden !important; }
+body[data-view="charts"] .layout .maincol { display:block !important; min-height:calc(100dvh - 170px) !important; background:#fff !important; }
+body[data-view="settings"] .layout #settingsPanel > h2,
+body[data-view="settings"] .layout #settingsPanel > .settings-group,
+body[data-view="settings"] .layout #settingsPanel > .submit,
+body[data-view="settings"] .layout #settingsPanel > small { display:none !important; visibility:hidden !important; }
+body[data-view="settings"] .layout #settingsPanel { display:block !important; min-height:calc(100dvh - 170px) !important; background:#fff !important; border:0 !important; box-shadow:none !important; }
 </style>
 </body></html>
