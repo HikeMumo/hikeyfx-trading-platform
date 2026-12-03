@@ -141,3 +141,31 @@ test("public homepage links directly to the published services marketplace", asy
   const html = await read("index.html");
   assert.match(html, /href="services\/">Browse live services/);
 });
+
+test("service requests migration enforces participant-only access and valid status transitions", async () => {
+  const sql = await read("supabase/migrations/0022_worldserva_service_requests.sql");
+  assert.match(sql, /create table public\.service_requests/);
+  assert.match(sql, /create table public\.service_request_messages/);
+  assert.match(sql, /customer_user_id=\(select auth\.uid\(\)\) or provider_user_id=\(select auth\.uid\(\)\)/);
+  assert.match(sql, /worldserva_create_service_request/);
+  assert.match(sql, /worldserva_update_service_request/);
+  assert.match(sql, /Participants can send messages while request is active/);
+  assert.match(sql, /insert into public\.audit_events/);
+  assert.doesNotMatch(sql, /payment|escrow|payout/i);
+});
+test("public marketplace request form calls authenticated service-request RPC", async () => {
+  const js = await read("services/services.js");
+  parse(js, "services/services.js");
+  assert.match(js, /worldserva_create_service_request/);
+  assert.match(js, /Sign in to request this service/);
+});
+test("provider and customer workspaces parse and expose private request messaging", async () => {
+  const provider = await read("provider/provider.js");
+  const member = await read("portal/member.js");
+  parse(provider, "provider/provider.js");
+  parse(member, "portal/member.js");
+  assert.match(provider, /service_request_messages/);
+  assert.match(provider, /worldserva_update_service_request/);
+  assert.match(member, /service_request_messages/);
+  assert.match(member, /worldserva_update_service_request/);
+});
