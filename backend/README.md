@@ -65,6 +65,12 @@ on conflict (user_id) do update set role='owner', is_active=true;
 
 Never expose service-role keys or permit browser-side writes to `admin_memberships`. This migration is committed source code and has not been applied to hosted Supabase by this code change.
 
+## WORLDSERVA customer requests and messaging
+
+Apply `../supabase/migrations/0022_worldserva_service_requests.sql` after migrations 0019–0021. The public `/services/` directory allows signed-in customers to request an approved provider's published service. Customers can track their requests and message the assigned provider in `/portal/`; providers can respond, accept/decline, and mark accepted work completed in `/provider/`. Messages are readable only by the customer and assigned provider. Request status changes and request creation use authenticated RPCs and are recorded in `audit_events`.
+
+This is an enquiry and service-coordination workflow. It does not collect payment, hold funds, guarantee fulfilment, or provide dispute resolution. These migrations are committed source code and have not been applied to hosted Supabase by this code change.
+
 ## Database migrations
 
 Apply `../supabase/migrations/0006_persistent_demo_trading.sql` after migrations 0001–0005. Apply `../supabase/migrations/0007_admin_access_foundation.sql` for the manually controlled admin membership foundation, then apply `../supabase/migrations/0008_demo_execution_quote_hardening.sql`. Migration 0008 is critical: it revokes the older price-trusting RPCs and installs versioned `_v2` RPCs. The backend only calls those hardened functions, so updated backend deployments fail closed until migration 0008 exists. The new functions protect fixed demo execution quotes and ignore caller-supplied entry prices, contract sizes, leverage and exit prices. It also adds stricter stop-loss/take-profit validation. Migration 0006 seeds a limited set of demo instruments and adds authenticated, member-scoped snapshot, order and close RPCs. The RPCs derive the user from `auth.uid()`, enforce demo-account ownership, lock the account balance for margin checks, append trade events and use idempotency keys for order submissions.
