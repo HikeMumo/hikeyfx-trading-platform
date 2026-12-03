@@ -21,7 +21,10 @@ export function createWorldservaAIHandler({
 } = {}) {
   return async function handleWorldservaAI(req, res, readJson, send) {
     if (req.method !== "POST" || new URL(req.url, "http://localhost").pathname !== "/api/v1/worldserva/ai/chat") return false;
-    if (!apiKey) return send(res, 503, { ok: false, error: "WORLDSERVA AI is not configured on its server yet." });
+    if (!apiKey) {
+      console.error("[WORLDSERVA AI] OPENAI_API_KEY is missing from the backend environment.");
+      return send(res, 503, { ok: false, error: "WORLDSERVA AI is not configured on its server yet." });
+    }
 
     try {
       const body = await readJson(req);
@@ -55,6 +58,8 @@ export function createWorldservaAIHandler({
       });
       const result = await upstream.json().catch(() => ({}));
       if (!upstream.ok) {
+        const providerError = result?.error || {};
+        console.error("[WORLDSERVA AI] Provider request failed:", JSON.stringify({ status: upstream.status, type: providerError.type || null, code: providerError.code || null, message: providerError.message || null }));
         const status = upstream.status === 429 ? 429 : upstream.status >= 500 ? 502 : 502;
         return send(res, status, { ok: false, error: upstream.status === 429 ? "AI is busy right now. Please try again shortly." : "The AI provider could not complete the request." });
       }
@@ -62,6 +67,7 @@ export function createWorldservaAIHandler({
       if (!reply) return send(res, 502, { ok: false, error: "The AI provider returned an empty answer." });
       return send(res, 200, { ok: true, reply });
     } catch (error) {
+      console.error("[WORLDSERVA AI] Request failed:", error?.name || "Error", error?.message || "Unknown error");
       return send(res, error.statusCode || 502, { ok: false, error: error.name === "TimeoutError" ? "The AI request timed out. Please try again." : "Unable to reach WORLDSERVA AI right now." });
     }
   };
