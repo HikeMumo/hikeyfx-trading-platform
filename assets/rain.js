@@ -1,126 +1,31 @@
 (function(){
-  "use strict";
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var canvas=document.createElement("canvas");
-  canvas.id="hfx-rain";
-  canvas.setAttribute("aria-hidden","true");
-  canvas.setAttribute("role","presentation");
-  canvas.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147482000";
-  document.body.appendChild(canvas);
-  var ctx=canvas.getContext("2d",{alpha:true});
-  if(!ctx)return;
-  var drops=[],splashParticles=[],w=0,h=0,dpr=1,raf=0,last=0,splashClock=0;
-  function rand(a,b){return a+Math.random()*(b-a)}
-  function edgePoint(){
-    var side=Math.random(),x,y;
-    if(side<.25){x=rand(0,w*.22);y=rand(0,h)}
-    else if(side<.5){x=rand(w*.78,w);y=rand(0,h)}
-    else if(side<.75){x=rand(0,w);y=rand(0,h*.2)}
-    else{x=rand(0,w);y=rand(h*.8,h)}
-    if(Math.random()<.42){x=Math.random()<.5?rand(0,w*.13):rand(w*.87,w);y=Math.random()<.5?rand(0,h*.16):rand(h*.84,h)}
-    return{x:x,y:y};
-  }
-  function makeDrop(initial){
-    var p=edgePoint();
-    return{x:p.x,y:initial?rand(-h,h):rand(-40,h*.15),len:rand(10,19),speed:rand(8,16),drift:rand(-.8,.8),width:rand(3.8,7.5),alpha:rand(.42,.78),bead:Math.random()<.65};
-  }
-  function resize(){
-    var oldW=w,oldH=h;
-    w=window.innerWidth;h=window.innerHeight;dpr=Math.min(window.devicePixelRatio||1,1.5);
-    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-    canvas.style.width=w+"px";canvas.style.height=h+"px";
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    var count=Math.max(120,Math.min(420,Math.round(w*h/4200)));
-    drops=Array.from({length:count},function(){return makeDrop(true)});
-  }
-  function frame(time){
-    if(time-last<24){raf=requestAnimationFrame(frame);return}
-    var dt=Math.min((time-last||16.7)/16.7,2.2);last=time;
-    ctx.clearRect(0,0,w,h);
-    /* Realistic turbulent waterline: layered translucent water, foam, and ballistic splash droplets. */
-    var waterH=Math.min(138,Math.max(82,h*.16)),waterBase=h-waterH,timeSec=time/1000;
-    function waveY(x,layer){
-      var amp=12+layer*5,phase=timeSec*(2.7+layer*.8);
-      return waterBase+layer*17+Math.sin(x*.016+phase)*amp+Math.sin(x*.041-phase*1.55)*amp*.42+Math.sin(x*.007+phase*2.1)*amp*.28;
-    }
-    for(var layer=2;layer>=0;layer--){
-      ctx.beginPath();ctx.moveTo(0,h);
-      for(var wx=0;wx<=w;wx+=3)ctx.lineTo(wx,waveY(wx,layer));
-      ctx.lineTo(w,h);ctx.closePath();
-      var grad=ctx.createLinearGradient(0,waterBase-18,0,h);
-      grad.addColorStop(0,layer===0?"rgba(183,218,230,.34)":"rgba(203,226,235,.22)");
-      grad.addColorStop(1,layer===0?"rgba(205,229,237,.18)":"rgba(225,239,244,.12)");
-      ctx.fillStyle=grad;ctx.fill();
-      ctx.beginPath();for(var lx=0;lx<=w;lx+=3){var ly=waveY(lx,layer);if(lx===0)ctx.moveTo(lx,ly);else ctx.lineTo(lx,ly)}
-      ctx.strokeStyle=layer===0?"rgba(125,177,195,.48)":"rgba(155,193,207,.3)";ctx.lineWidth=layer===0?1.8:1;ctx.stroke();
-    }
-    /* White foamy highlights along the crest. */
-    ctx.lineCap="round";
-    for(var foam=0;foam<Math.ceil(w/34);foam++){
-      var fx=(foam*34+timeSec*47)%w,fy=waveY(fx,0);
-      ctx.beginPath();ctx.moveTo(fx,fy-1);ctx.quadraticCurveTo(fx+rand(3,8),fy-rand(2,6),fx+rand(8,16),fy+rand(-1,3));
-      ctx.strokeStyle="rgba(255,255,255,"+rand(.48,.82)+")";ctx.lineWidth=rand(1.1,2.8);ctx.stroke();
-    }
-    /* Randomized splash bursts rise from the surface and fall back under gravity. */
-    splashClock+=dt;
-    if(splashClock>rand(1.8,3.3)){
-      splashClock=0;
-      var bx=rand(w*.03,w*.97),by=waveY(bx,0)-2,count=Math.floor(rand(9,19));
-      for(var bp=0;bp<count;bp++){
-        var angle=rand(-Math.PI*.92,-Math.PI*.08),speed=rand(1.2,5.6);
-        splashParticles.push({x:bx+rand(-5,5),y:by,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-rand(.4,1.8),r:rand(.8,2.5),life:rand(22,48),max:48});
-      }
-      /* A short upward crown of fine spray. */
-      for(var spk=0;spk<7;spk++){
-        splashParticles.push({x:bx+rand(-13,13),y:by-rand(2,8),vx:rand(-2.5,2.5),vy:rand(-3.5,-1.2),r:rand(.5,1.2),life:rand(12,25),max:25});
-      }
-    }
-    for(var pi=splashParticles.length-1;pi>=0;pi--){
-      var p=splashParticles[pi];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.16*dt;p.vx*=.992;p.life-=dt;
-      if(p.life<=0||p.y>h-3){splashParticles.splice(pi,1);continue}
-      var pa=Math.min(1,p.life/p.max);
-      ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*.72,p.r*1.5,Math.atan2(p.vy,p.vx),0,Math.PI*2);
-      ctx.fillStyle="rgba(255,255,255,"+(.35+.55*pa)+")";ctx.fill();
-      ctx.strokeStyle="rgba(145,184,199,"+(.3+.45*pa)+")";ctx.lineWidth=.65;ctx.stroke();
-    }
-    for(var i=0;i<drops.length;i++){
-      var d=drops[i];
-      d.x+=d.drift*dt;d.y+=d.speed*dt;
-      if(d.y-d.len>h||d.x<-30||d.x>w+30){drops[i]=makeDrop(false);continue}
-      /* Keep rain off the live chart: droplets crossing the chart are hidden, then resume below it. */
-      var chart=document.querySelector(".chartwrap");
-      if(chart){
-        var cr=chart.getBoundingClientRect();
-        var chartTop=cr.top,chartBottom=cr.bottom,chartLeft=cr.left,chartRight=cr.right;
-        if(d.x>=chartLeft-d.width&&d.x<=chartRight+d.width&&d.y+d.len>=chartTop&&d.y-d.len<=chartBottom){continue;}
-      }
-      var edge=Math.min(d.x,w-d.x,d.y,h-d.y);
-      var fade=Math.max(.18,Math.min(1,edge/115));
-      var a=d.alpha*fade;
-      var rx=d.width,ry=d.len,angle=d.drift*.06;
-      ctx.save();
-      ctx.translate(d.x,d.y);
-      ctx.rotate(angle);
-      ctx.beginPath();
-      ctx.moveTo(0,-ry*.52);
-      ctx.bezierCurveTo(rx*.48,-ry*.12,rx*.62,ry*.18,rx*.38,ry*.38);
-      ctx.bezierCurveTo(rx*.18,ry*.58,-rx*.18,ry*.58,-rx*.38,ry*.38);
-      ctx.bezierCurveTo(-rx*.62,ry*.18,-rx*.48,-ry*.12,0,-ry*.52);
-      ctx.closePath();
-      ctx.fillStyle="rgba(255,255,255,"+(a*.48)+")";
-      ctx.fill();
-      ctx.lineWidth=.8;
-      ctx.strokeStyle="rgba(155,170,180,"+(a*.82)+")";
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.ellipse(-rx*.12,-ry*.12,rx*.12,ry*.20,-.35,0,Math.PI*2);
-      ctx.fillStyle="rgba(255,255,255,"+(a*.95)+")";
-      ctx.fill();
-      ctx.restore();
-    }
-    raf=requestAnimationFrame(frame);
-  }
-  window.addEventListener("resize",resize,{passive:true});
-  document.addEventListener("visibilitychange",function(){if(document.hidden){cancelAnimationFrame(raf)}else{last=0;raf=requestAnimationFrame(frame)}});
-  resize();raf=requestAnimationFrame(frame);
+"use strict";
+if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+var canvas=document.createElement("canvas");canvas.id="hfx-rain";canvas.setAttribute("aria-hidden","true");
+canvas.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147482000;background:transparent";
+document.body.appendChild(canvas);var ctx=canvas.getContext("2d",{alpha:true});if(!ctx)return;
+var drops=[],particles=[],w=0,h=0,dpr=1,last=0,burstClock=0,noise=[];
+function rand(a,b){return a+Math.random()*(b-a)}
+function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);noise=Array.from({length:Math.ceil(w/12)+3},()=>rand(-1,1));drops=Array.from({length:Math.max(100,Math.min(360,Math.round(w*h/4800)))},()=>({x:rand(0,w),y:rand(-h,h),speed:rand(7,14),drift:rand(-.6,.6),len:rand(8,15),width:rand(3,6),alpha:rand(.25,.55)}))}
+function surface(x,t){var n=x/12,i=Math.floor(n),mix=n-i;var rough=(noise[i]||0)*(1-mix)+(noise[i+1]||0)*mix;return h-Math.min(105,Math.max(62,h*.12))+Math.sin(x*.011+t*1.7)*8+Math.sin(x*.027-t*2.4)*4+Math.sin(x*.004+t*.8)*11+rough*9+Math.sin(x*.065+t*3.1)*2.5}
+function burst(x,t){var y=surface(x,t),count=Math.floor(rand(12,28));for(var i=0;i<count;i++){var angle=rand(-Math.PI*.94,-Math.PI*.06),v=rand(1.5,6.8);particles.push({x:x+rand(-9,9),y:y-rand(0,4),vx:Math.cos(angle)*v,vy:Math.sin(angle)*v-rand(.2,1.4),r:rand(.7,2.4),life:rand(24,54),max:54})}
+for(var j=0;j<rand(3,8);j++){particles.push({x:x+rand(-18,18),y:y-rand(1,7),vx:rand(-3,3),vy:rand(-4.8,-1.4),r:rand(.4,1.1),life:rand(13,27),max:27})}}
+function drawWater(t,dt){var base=h-Math.min(105,Math.max(62,h*.12));
+/* Soft white water volume: no dark/blue fill and no hard horizontal wall. */
+var g=ctx.createLinearGradient(0,base-18,0,h);g.addColorStop(0,"rgba(255,255,255,.82)");g.addColorStop(.28,"rgba(255,255,255,.66)");g.addColorStop(1,"rgba(255,255,255,.96)");
+ctx.beginPath();ctx.moveTo(0,h);for(var x=0;x<=w;x+=3)ctx.lineTo(x,surface(x,t));ctx.lineTo(w,h);ctx.closePath();ctx.fillStyle=g;ctx.fill();
+/* Broken, irregular glints and foam fragments—never a continuous crest stroke. */
+for(var k=0;k<Math.ceil(w/9);k++){if(Math.random()>.38)continue;var fx=rand(0,w),fy=surface(fx,t)-rand(0,3);ctx.beginPath();ctx.moveTo(fx,fy);ctx.quadraticCurveTo(fx+rand(2,9),fy-rand(1,5),fx+rand(5,17),fy+rand(-2,2));ctx.strokeStyle="rgba(255,255,255,"+rand(.55,.98)+")";ctx.lineWidth=rand(.6,2.3);ctx.lineCap="round";ctx.stroke()}
+burstClock+=dt;if(burstClock>rand(.32,.95)){burstClock=0;burst(rand(w*.02,w*.98),t)}
+for(var q=particles.length-1;q>=0;q--){var p=particles[q];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.19*dt;p.vx*=.985;p.life-=dt;if(p.life<=0||p.y>h){particles.splice(q,1);continue}
+var a=Math.min(1,p.life/p.max);ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*.65,p.r*1.35,Math.atan2(p.vy,p.vx),0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,"+(.45+.5*a)+")";ctx.fill();ctx.beginPath();ctx.ellipse(p.x-p.r*.18,p.y-p.r*.25,p.r*.16,p.r*.28,0,0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,"+(.75*a)+")";ctx.fill()}}
+function frame(time){if(time-last<24){requestAnimationFrame(frame);return}var dt=Math.min((time-last||16.7)/16.7,2);last=time;ctx.clearRect(0,0,w,h);var t=time/1000;drawWater(t,dt);
+var chart=document.querySelector("#chartWrap,.chartwrap,.chart-wrapper");
+var rect=chart?chart.getBoundingClientRect():null;
+for(var i=0;i<drops.length;i++){var d=drops[i];d.x+=d.drift*dt;d.y+=d.speed*dt;if(d.y-d.len>h){d.x=rand(0,w);d.y=rand(-50,-10);continue}
+if(rect&&d.x>=rect.left-d.width&&d.x<=rect.right+d.width&&d.y+d.len>=rect.top&&d.y-d.len<=rect.bottom)continue;
+var fade=Math.max(.12,Math.min(1,Math.min(d.x,w-d.x,d.y,h-d.y)/100)),a=d.alpha*fade;
+ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.drift*.045);ctx.beginPath();ctx.moveTo(0,-d.len*.52);ctx.bezierCurveTo(d.width*.5,-d.len*.1,d.width*.62,d.len*.2,d.width*.35,d.len*.4);ctx.bezierCurveTo(d.width*.12,d.len*.58,-d.width*.12,d.len*.58,-d.width*.35,d.len*.4);ctx.bezierCurveTo(-d.width*.62,d.len*.2,-d.width*.5,-d.len*.1,0,-d.len*.52);ctx.closePath();ctx.fillStyle="rgba(255,255,255,"+(a*.72)+")";ctx.fill();ctx.strokeStyle="rgba(190,190,190,"+(a*.42)+")";ctx.lineWidth=.65;ctx.stroke();ctx.beginPath();ctx.ellipse(-d.width*.12,-d.len*.12,d.width*.1,d.len*.16,-.3,0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,"+(a*.9)+")";ctx.fill();ctx.restore()}
+requestAnimationFrame(frame)}
+addEventListener("resize",resize,{passive:true});document.addEventListener("visibilitychange",function(){if(!document.hidden){last=0;requestAnimationFrame(frame)}});resize();requestAnimationFrame(frame);
 })();
