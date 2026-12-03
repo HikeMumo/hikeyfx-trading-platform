@@ -71,8 +71,6 @@
         setStatus("Sign-in is not complete yet. Check your email confirmation if requested.");
         return;
       }
-      const { error: bootstrapError } = await client.rpc("bootstrap_member");
-      if (bootstrapError) throw bootstrapError;
       window.location.assign("../portal/");
     } catch (error) {
       setStatus(error?.message || "Unable to complete account access. Please try again.");
@@ -82,8 +80,6 @@
   });
   client.auth.getSession().then(async ({ data, error }) => {
     if (error || !data.session) return;
-    const { error: bootstrapError } = await client.rpc("bootstrap_member");
-    if (!bootstrapError) window.location.assign("../portal/");
-    else setStatus("Your account is signed in, but setup needs attention: " + bootstrapError.message);
+    window.location.assign("../portal/");
   });
 })();
