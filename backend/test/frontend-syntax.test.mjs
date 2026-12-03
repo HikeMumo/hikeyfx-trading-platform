@@ -66,3 +66,17 @@ test("WORLDSERVA profile bootstrap does not provision legacy trading accounts", 
   assert.doesNotMatch(migration, /trading_accounts|demo_orders|ledger_entries|deposit|withdrawal/i);
   assert.match(migration, /grant execute on function public\.worldserva_bootstrap_member\(\) to authenticated/);
 });
+
+test("marketplace foundation seeds all 24 categories and protects publishing controls", async () => {
+  const migration = await read("supabase/migrations/0020_worldserva_marketplace_foundation.sql");
+  const categoryRows = migration.match(/\('([a-z-]+)','[^']+','[^']+','(?:everyday|business|money|knowledge|life|technology)',\d+\)/g) || [];
+  assert.equal(categoryRows.length, 24);
+  assert.match(migration, /create table public\.provider_profiles/);
+  assert.match(migration, /create table public\.service_listings/);
+  assert.match(migration, /status='published' and exists/);
+  assert.match(migration, /status='approved'/);
+  assert.match(migration, /worldserva_submit_provider_profile/);
+  assert.match(migration, /worldserva_submit_service_listing/);
+  assert.doesNotMatch(migration, /grant (?:insert|update)\s*\([^)]*\bstatus\b[^)]*\) on public\.(?:provider_profiles|service_listings) to authenticated/i);
+  assert.match(migration, /revoke all on public\.service_categories, public\.provider_profiles, public\.service_listings from public, anon, authenticated/);
+});
