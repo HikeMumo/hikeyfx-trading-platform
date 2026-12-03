@@ -672,13 +672,13 @@ authClient&&authClient.auth.onAuthStateChange(function(event,session){if(event==
 </script>
 <script src="../assets/rain.js" defer></script>
 
-<!-- Force the requested clean pure-white surfaces across all view states. -->
-<style id="hikeyfx-final-white-overrides">
-html,body,body *{background-color:#fff!important;background-image:none!important;box-shadow:none!important}
-html,body{background:#fff!important;color:#000!important}
-canvas,#hfx-rain,video,svg{background-color:transparent!important;background-image:none!important}
+<!-- Absolute white surface enforcement; preserve media/canvas transparency. -->
+<style id="hikeyfx-absolute-white">
+html,body{background:#fff!important;background-color:#fff!important;background-image:none!important;color:#000!important}
+body *{background:#fff!important;background-color:#fff!important;background-image:none!important;box-shadow:none!important}
+body *::before,body *::after{background:#fff!important;background-color:#fff!important;background-image:none!important;box-shadow:none!important}
+canvas,#hfx-rain,svg,video,iframe{background:transparent!important;background-color:transparent!important;background-image:none!important}
 #hfx-rain{position:fixed!important;inset:0!important;pointer-events:none!important;z-index:2147482000!important}
-button, input, select, textarea{background-color:#fff!important;color:#000!important}
 </style>
 </body></html>
 
