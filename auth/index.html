@@ -2,72 +2,88 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
-  <title>WORLDSERVA | Account access</title>
+  <meta name="description" content="Sign in or create your WORLDSERVA account to access your connected services workspace.">
+  <title>WORLDSERVA | Sign in or create an account</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/worldserva-mark.svg">
   <style>
-    :root{color-scheme:light;--bg:#f7f3e8;--panel:#fffdf7;--line:rgba(45,38,29,.18);--muted:#5c574f;--text:#171717;--green:#26734d;--gold:#6e675d;font-family:Inter,system-ui,-apple-system,sans-serif}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#fff;color:var(--text);display:grid;place-items:center;padding:22px}
-    .shell{width:min(100%,440px)}.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800;margin-bottom:24px}.mark{width:36px;height:36px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;color:#171717}
-    .card{background:#fff;border:0;border-radius:0;padding:25px 0;box-shadow:none}.eyebrow{color:var(--green);font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
-    h1{font-size:25px;margin:8px 0}.sub{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 20px}
-    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:20px}.tabs button,.submit{border:1px solid var(--line);border-radius:9px;padding:11px;background:#fff;color:var(--muted);font-weight:700}.tabs button.active{background:#111;color:#fff;border-color:#111}
-    label{display:block;font-size:11px;color:var(--muted);margin:13px 0 6px}input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--text);font:inherit;outline:none}input:focus{border-color:#26734d}
-    .submit{width:100%;margin-top:18px;background:#e7efe7;color:#171717;border:1px solid #9bb69e;cursor:pointer}.submit:disabled{opacity:.55;cursor:wait}
-    .status{min-height:24px;margin-top:14px;color:var(--gold);font-size:12px;line-height:1.5}.fine{margin-top:18px;color:#829388;font-size:10px;line-height:1.6}.back{display:inline-block;margin-top:17px;color:#26734d;font-size:12px;text-decoration:none}
-    .password-wrap{position:relative}.password-wrap input{padding-right:48px}.password-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:7px;background:transparent;color:#44413b;cursor:pointer}.password-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.password-toggle:focus-visible{outline:2px solid #26734d;outline-offset:1px}\n    [hidden]{display:none!important}
+    :root{color-scheme:light;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--ink:#111;--muted:#666;--line:#e5e5e5;--green:#16834a}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:#fff;color:var(--ink);display:grid;place-items:center;padding:28px 18px}
+    .shell{width:min(100%,430px)}
+    .brand{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:850;letter-spacing:-.6px;margin-bottom:32px}
+    .mark{width:36px;height:36px;display:grid;place-items:center}
+    .mark svg{width:36px;height:36px;stroke:#111;fill:none;stroke-width:1.5}
+    .eyebrow{color:var(--green);font-size:10px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}
+    h1{font-size:clamp(27px,7vw,34px);letter-spacing:-1.1px;line-height:1.15;margin:10px 0}
+    .sub{color:var(--muted);font-size:13px;line-height:1.7;margin:0 0 24px}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--line);margin-bottom:24px}
+    .tabs button{padding:13px 8px;background:#fff;border:0;border-bottom:2px solid transparent;color:#666;font:inherit;font-size:12px;font-weight:750;cursor:pointer}
+    .tabs button.active{border-bottom-color:#111;color:#111}
+    label{display:block;font-size:11px;font-weight:700;color:#333;margin:15px 0 7px}
+    input{width:100%;min-height:46px;padding:12px 13px;border:1px solid #dcdcdc;border-radius:3px;background:#fff;color:#111;font:inherit;font-size:13px;outline:none}
+    input:focus{border-color:#111;box-shadow:0 0 0 1px #111}
+    input::placeholder{color:#999}
+    .password-wrap{position:relative}
+    .password-wrap input{padding-right:50px}
+    .password-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;border:0;background:#fff;color:#444;cursor:pointer}
+    .password-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .submit{width:100%;min-height:48px;margin-top:22px;padding:12px 16px;background:#111;color:#fff;border:1px solid #111;border-radius:3px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+    .submit:hover:not(:disabled){background:#303030}
+    .submit:disabled{opacity:.55;cursor:wait}
+    .status{min-height:24px;margin-top:14px;color:#555;font-size:12px;line-height:1.6}
+    .status[data-kind="error"]{color:#b42323}
+    .status[data-kind="success"]{color:var(--green)}
+    .fine{margin-top:18px;color:#777;font-size:10px;line-height:1.7}
+    .back{display:inline-flex;margin-top:22px;color:#333;font-size:12px;text-decoration:none}
+    .back:hover{color:var(--green)}
+    [hidden]{display:none!important}
+    @media(max-width:480px){body{padding:24px 20px}.brand{margin-bottom:28px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
   </style>
-
-<style id="hikeyfx-pure-white-site">
-/* Site-wide surface normalization: pure white only; black typography/icons; red/green trading values. */
-html,body{background:#fff!important;background-color:#fff!important;background-image:none!important;color:#000!important;color-scheme:light!important}
-body *{background-color:#fff!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important;color:#000!important}
-body *::before,body *::after{background-color:#fff!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important}
-.up,.positive,.buy,.profit,.price-up,.text-green{color:#16803c!important}
-.down,.negative,.sell,.loss,.price-down,.text-red{color:#c62828!important}
-canvas,svg,video,iframe,#hfx-rain{background:transparent!important;background-color:transparent!important;background-image:none!important}
-#hfx-rain{position:fixed!important;inset:0!important;pointer-events:none!important;z-index:2147482000!important}
-</style>
 </head>
 <body>
   <main class="shell">
-    <div class="brand"><span class="mark">◎</span>WORLDSERVA</div>
-    <section class="card">
+    <a class="brand" href="../index.html" aria-label="WORLDSERVA home">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18M5 6.5c4.5 2 9.5 2 14 0M5 17.5c4.5-2 9.5-2 14 0"/></svg></span>
+      WORLDSERVA
+    </a>
+    <section>
       <div class="eyebrow">Member access</div>
       <h1 id="heading">Welcome back</h1>
       <p class="sub" id="intro">Sign in to your WORLDSERVA workspace.</p>
       <div class="tabs" role="tablist" aria-label="Account access">
-        <button id="loginTab" class="active" type="button">Sign in</button>
-        <button id="signupTab" type="button">Create account</button>
+        <button id="loginTab" class="active" type="button" role="tab" aria-selected="true">Sign in</button>
+        <button id="signupTab" type="button" role="tab" aria-selected="false">Create account</button>
       </div>
-      <form id="authForm">
+      <form id="authForm" novalidate>
         <div id="nameField" hidden>
           <label for="displayName">Full name</label>
-          <input id="displayName" name="displayName" autocomplete="name" maxlength="80">
+          <input id="displayName" name="displayName" autocomplete="name" maxlength="80" placeholder="Your full name">
         </div>
         <label for="email">Email address</label>
-        <input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
+        <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
         <label for="password">Password</label>
-        <div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128"><button class="password-toggle" id="passwordToggle" type="button" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div class="password-wrap">
+          <input id="password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="At least 8 characters">
+          <button class="password-toggle" id="passwordToggle" type="button" aria-label="Show password" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div id="confirmField" hidden>
+          <label for="confirmPassword">Confirm password</label>
+          <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Enter your password again">
+        </div>
         <button class="submit" id="submitButton" type="submit">Sign in</button>
       </form>
       <div class="status" id="status" role="status" aria-live="polite"></div>
-      <p class="fine">WORLDSERVA is building a connected services ecosystem. Account creation provides access to the current workspace; individual services become available as they are launched.</p>
+      <p class="fine">Create an account to begin your WORLDSERVA journey. Service features are introduced as the platform develops.</p>
     </section>
     <a class="back" href="../index.html">← Back to WORLDSERVA</a>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./config.js"></script>
   <script src="./auth.js"></script>
-
-
-<style id="hikeyfx-strict-white">
-html,html body,body{background:#fff!important;background-color:#fff!important;color:#000!important}
-body *{color:#000!important;background-color:#fff!important;background-image:none!important;border-color:transparent!important;box-shadow:none!important;text-shadow:none!important}
-body *::before,body *::after{color:#000!important;background-color:#fff!important;background-image:none!important;box-shadow:none!important}
-canvas,canvas#chart,canvas#hfx-rain,svg,video,iframe{background:transparent!important;background-color:transparent!important;background-image:none!important}
-#hfx-rain{position:fixed!important;inset:0!important;pointer-events:none!important;z-index:2147482000!important;background:transparent!important}
-</style>
-<script src="../assets/rain.js" defer></script>
 </body>
 </html>
