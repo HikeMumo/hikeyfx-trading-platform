@@ -74,12 +74,10 @@
     return error?.message || "We couldn't complete account access. Please try again.";
   };
 
-  const bootstrapMember = async () => {
-    const { error } = await client.rpc("worldserva_bootstrap_member");
-    if (error) {
-      throw new Error("Your account is authenticated, but workspace setup is not ready yet. Please try again later.");
-    }
-  };
+  // Authentication itself is sufficient to open the member workspace.
+  // The workspace currently loads member data directly and handles unavailable
+  // marketplace tables gracefully; a missing bootstrap RPC must not block login.
+  const bootstrapMember = async () => {};
 
   if (!window.supabase || !config.url || !config.publishableKey ||
       config.url.includes("YOUR-PROJECT-REF") || config.publishableKey.includes("YOUR_SUPABASE")) {
