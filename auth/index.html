@@ -58,6 +58,28 @@ a{transition:color .18s ease,transform .18s ease}
 a:hover{color:var(--green,#16834a)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .brand{display:inline-flex;align-items:center;gap:9px;color:#111!important;font-size:18px;font-weight:800;letter-spacing:-.45px;white-space:nowrap}.brand-globe{display:block;width:32px;height:32px;flex:0 0 32px;color:#16834a}</style>
+<style id="worldserva-text-only-cleanup">
+/* Site-wide directive: text-only controls; no icon artwork or card containers. */
+svg,img,picture,canvas.icon,.icon,.icons,[class*="icon-"],[class^="icon"],i[class*="fa"],i[class*="material"],.material-icons,.material-symbols,[aria-label*="icon" i]{display:none!important}
+*,*::before,*::after{box-shadow:none!important;text-shadow:none!important}
+div,article,section,aside,li,fieldset,form,.card,.panel,.tile,.box,.widget,.service,.listing,.item,.feature,.feature-card,.category-card,.stat-card,.dashboard-card,.auth-card,.form-card,.profile-card,.message-card,.modal,.dialog,.notice,.alert,.dropdown,.menu-item,.tab-panel,.content-panel{
+border-radius:0!important;box-shadow:none!important
+}
+.card,.panel,.tile,.box,.widget,.feature-card,.category-card,.stat-card,.dashboard-card,.auth-card,.form-card,.profile-card,.message-card,.modal,.dialog,.menu-item-card{
+background:transparent!important;border:0!important;outline:0!important
+}
+button,.btn,[role="button"],input[type="submit"],input[type="button"]{
+background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#16834a!important;font:inherit!important;font-weight:700!important;padding:5px 0!important
+}
+button:hover,.btn:hover,[role="button"]:hover,input[type="submit"]:hover,input[type="button"]:hover{color:#b42323!important}
+button:disabled,input[type="submit"]:disabled{color:#777!important;opacity:.65!important}
+body,html{background:#fff!important;color:#000!important}
+p,h1,h2,h3,h4,h5,h6,label,span,li,small,strong,b,td,th,legend,.muted,.hint,.intro,.sub,.lead,.description,.helper-text{color:#000}
+a,.link,.nav a,.back,.eyebrow,.success,.status:not(.error),[data-kind="success"],.positive,.available,.active{color:#16834a!important}
+.error,.status.error,[data-kind="error"],.negative,.danger,.invalid,.unavailable{color:#b42323!important}
+input,textarea,select{background:transparent!important;border:0!important;border-bottom:1px solid #888!important;border-radius:0!important;box-shadow:none!important;color:#000!important}
+input:focus,textarea:focus,select:focus{border-bottom-color:#16834a!important;outline:0!important}
+</style>
 </head>
 <body>
   <main class="shell">
