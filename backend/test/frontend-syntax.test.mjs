@@ -56,6 +56,7 @@ test("account access JavaScript parses and routes members to the WORLDSERVA work
   assert.match(auth, /const bootstrapMember = async \(\) => \{\s*const \{ error \} = await client\.rpc\("worldserva_bootstrap_member"\);\s*if \(error\) throw error;\s*\};/);
   assert.doesNotMatch(auth, /hikeyfx_bootstrap_member/);
   assert.match(member, /client\.auth\.getSession\(\)/);
+  assert.match(member, /client\.rpc\("worldserva_bootstrap_member"\)/);
   assert.match(member, /client\.auth\.signOut\(\)/);
 });
 
