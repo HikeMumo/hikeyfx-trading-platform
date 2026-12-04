@@ -203,9 +203,9 @@
         if (error) throw error;
 
         if (!data.session) {
-          setStatus("Account request received. Check your email for a confirmation link, then sign in.", "success");
           form.reset();
           setMode("login");
+          setStatus("Account request received. Check your email for a confirmation link, then sign in.", "success");
           return;
         }
       } else {
