@@ -31,28 +31,30 @@ test("homepage and language selector inline scripts parse", async () => {
   }
 });
 
-test("member workspace has a searchable service directory and clear planned status", async () => {
-  const html = await read("portal/index.html");
-  assert.match(html, /WORLDSERVA/);
-  assert.equal((html.match(/class="service"/g) || []).length, 53);
-  assert.match(html, /id="serviceSearch"/);
-  assert.match(html, /id="filters"/);
-  assert.match(html, /Availability note/);
-  assert.match(html, /Planned/);
-  assert.doesNotMatch(html, /HikeyFX/i);
-    const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
-      .filter(match => !/\bsrc\s*=/.test(match[1]) && match[2].trim());
-  assert.ok(scripts.length > 0);
-  scripts.forEach((match, index) => parse(match[2], `workspace-inline-${index + 1}.js`));
+test("Services directory is numbered and searchable; member workspace opens the feed", async () => {
+  const directory = await read("services/index.html");
+  const portal = await read("portal/index.html");
+  assert.match(directory, /<h1>Services<\/h1>/);
+  assert.match(directory, /id="serviceSearch"/);
+  assert.match(directory, /1\. Everyday services/);
+  assert.equal((directory.match(/<li>/g) || []).length, 53);
+  assert.doesNotMatch(directory, /Planned/i);
+  assert.match(portal, /iframe src="\.\.\/community\//);
+  assert.match(portal, /href="\.\.\/services\/">Services/);
+  assert.match(portal, /href="\.\.\/service-market\/">Find services/);
+  assert.match(portal, /href="\.\.\/requests\/">My requests/);
+  const inline = [...directory.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .filter(match => !/\bsrc\s*=/.test(match[1]) && match[2].trim());
+  inline.forEach((match, index) => parse(match[2], `services-directory-inline-${index + 1}.js`));
 });
 
-test("account access JavaScript parses and routes members to the WORLDSERVA workspace", async () => {
+test("Account access JavaScript parses and routes confirmed members to Community", async () => {
   const auth = await read("auth/auth.js");
   const member = await read("portal/member.js");
   parse(auth, "auth/auth.js");
   parse(member, "portal/member.js");
-  assert.match(auth, /emailRedirectTo: new URL\("\.\.\/portal\//);
-  assert.match(auth, /window\.location\.assign\("\.\.\/portal\/"\)/);
+  assert.match(auth, /emailRedirectTo: "https:\/\/worldwide-serva\.onrender\.com\/community\//);
+  assert.match(auth, /window\.location\.assign\("\.\.\/community\/"\)/);
   assert.match(auth, /signedInUser\.email_confirmed_at \|\| signedInUser\.confirmed_at/);
   assert.match(auth, /Please confirm your email address using the link we sent before signing in/);
   assert.match(member, /user\.email_confirmed_at \|\| user\.confirmed_at/);
@@ -165,16 +167,27 @@ test("member workspace loads only published provider listings into live marketpl
   assert.match(js, /service_categories\(name\)/);
 });
 
-test("public services marketplace loads only published listings and filters them", async () => {
-  const html = await read("services/index.html");
-  const js = await read("services/services.js");
-  assert.match(html, /Find the service/);
-  assert.match(html, /data-group="business"/);
-  assert.match(js, /\.eq\("status","published"\)/);
-  assert.match(js, /group_key/);
-  assert.match(js, /new URLSearchParams\(window\.location\.search\)/);
-  parse(js, "services/services.js");
+test("Service directory and live provider marketplace are connected and searchable", async () => {
+  const directory = await read("services/index.html");
+  const directoryJs = await read("services/services.js");
+  const market = await read("service-market/index.html");
+  const marketJs = await read("service-market/service-market.js");
+  assert.match(directory, /id="serviceSearch"/);
+  assert.match(directory, /1\. Everyday services/);
+  assert.equal((directory.match(/<li>/g) || []).length, 53);
+  assert.match(directoryJs, /\.eq\("status","published"\)/);
+  assert.match(directoryJs, /group_key/);
+  assert.match(directoryJs, /new URLSearchParams\(window\.location\.search\)/);
+  assert.match(directoryJs, /worldserva_create_service_request/);
+  parse(directoryJs, "services/services.js");
+  assert.match(market, /id="search"/);
+  assert.match(market, /id="category"/);
+  assert.match(market, /id="listings"/);
+  assert.match(marketJs, /\.eq\("status","published"\)/);
+  assert.match(marketJs, /db\.rpc\("worldserva_create_service_request"/);
+  parse(marketJs, "service-market/service-market.js");
 });
+
 test("public homepage links directly to the published services marketplace", async () => {
   const html = await read("index.html");
   assert.match(html, /href="\.\/services\/">Explore service listings/);
@@ -214,7 +227,7 @@ test("WORLDSERVA account settings provide authenticated profile, language and pa
   const js = await read("account/account.js");
   const portal = await read("portal/index.html");
   const provider = await read("provider/index.html");
-  assert.match(html, /Account settings/);
+  assert.match(html, /Account Settings/);
   assert.match(html, /Preferred language/);
   assert.match(html, /Kiswahili/);
   assert.match(html, /Change password/);
@@ -227,4 +240,20 @@ test("WORLDSERVA account settings provide authenticated profile, language and pa
   assert.match(js, /client\.auth\.updateUser\(\{password\}/);
   assert.match(js, /password!==confirmation/);
   assert.match(js, /client\.auth\.signOut\(\)/);
+});
+
+test("WORLDSERVA interactive page scripts parse and expose actual workflows", async () => {
+  for (const path of ["community/community.js","jobs/jobs.js","marketplace/marketplace.js","help-desk/support.js","requests/requests.js"]) {
+    parse(await read(path), path);
+  }
+  const inbox = await read("inbox/index.html");
+  const assistant = await read("virtual-assistant/index.html");
+  for (const [path, html] of [["inbox/index.html", inbox], ["virtual-assistant/index.html", assistant]]) {
+    const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+      .filter(match => !/\\bsrc\\s*=/.test(match[1]) && match[2].trim());
+    scripts.forEach((match, index) => parse(match[2], path + "-inline-" + (index + 1)));
+  }
+  assert.match((await read("jobs/jobs.js")), /application-status/);
+  assert.match((await read("marketplace/marketplace.js")), /Reply in Inbox/);
+  assert.match(inbox, /requestedUser/);
 });
