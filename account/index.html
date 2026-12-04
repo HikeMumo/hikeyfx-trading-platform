@@ -2,87 +2,53 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff">
-<meta name="description" content="Manage your WORLDSERVA account settings."><title>WORLDSERVA — Account settings</title>
-
+<title>WORLDSERVA — Account</title>
 <style>
-:root{color-scheme:light;font-family:Inter,Arial,system-ui,sans-serif;color:#111;background:#fff;--muted:#666;--line:#e8e8e8;--green:#16834a}
-*{box-sizing:border-box}body{margin:0;background:#fff;color:#111;font-size:14px;line-height:1.55}a{color:inherit;text-decoration:none}button,input,select{font:inherit}
-.wrap{width:min(760px,calc(100% - 36px));margin:auto}header{height:66px;border-bottom:1px solid var(--line)}.bar{height:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-size:18px;font-weight:850;letter-spacing:-.5px}.nav{display:flex;gap:18px;font-size:12px}.nav a:hover{color:var(--green)}
-main{padding:42px 0 80px}.eyebrow{font-size:10px;letter-spacing:1.7px;text-transform:uppercase;color:var(--green);font-weight:800}h1{font-size:clamp(32px,6vw,48px);letter-spacing:-2px;line-height:1.08;margin:8px 0 10px}.intro{color:var(--muted);font-size:13px;margin:0 0 32px}
-.section{padding:26px 0;border-top:1px solid var(--line)}h2{font-size:19px;letter-spacing:-.5px;margin:0 0 5px}.hint{font-size:11px;color:var(--muted);margin:0 0 18px}.field{display:flex;flex-direction:column;gap:6px;margin:14px 0}.field label{font-size:11px;font-weight:750}.field input,.field select{width:100%;max-width:520px;border:0;border-bottom:1px solid #aaa;border-radius:0;background:#fff;color:#111;padding:11px 2px;outline:none}.field input:focus,.field select:focus{border-color:#111}.readonly{font-size:13px;color:#555;overflow-wrap:anywhere}.btn{border:1px solid #111;background:#111;color:#fff;padding:10px 16px;font-size:11px;font-weight:750;cursor:pointer}.btn.secondary{background:#fff;color:#111}.btn:disabled{opacity:.5;cursor:not-allowed}.status{min-height:19px;margin:10px 0 0;font-size:11px;color:var(--green)}.status.error{color:#b3261e}.danger{color:#555;font-size:11px;line-height:1.7}.danger button{margin-top:8px}
-@media(max-width:520px){.wrap{width:calc(100% - 30px)}header{height:60px}.nav{gap:12px}main{padding-top:30px}}
-
-/* WORLDSERVA seamless cream/black design system */
-:root{--ink:#000!important;--muted:#000!important;--line:transparent!important;color:#000!important;background:#fffdf5!important}
-html,body{background:#fffdf5!important;color:#000!important}
-body{scroll-behavior:smooth}
-*{box-shadow:none!important}
-header,.section,.results,.item,.quick,.hello,.join-panel,.shell,.workspace,.tile,.listing,.foot,.filters,.tabs,.grid,.card,.panel,.section-head,.search,.categories,.category,.step,.profile-section,.account-section{border-color:transparent!important;box-shadow:none!important}
-header,.section,.results,.quick,.hello,.join-panel,.shell,.workspace,.tile,.listing,.foot,.filters,.tabs,.grid,.card,.panel,.section-head,.search,.categories,.category,.step,.profile-section,.account-section{background-color:transparent!important}
-p,h1,h2,h3,h4,label,small,span,li,td,th,.muted,.hint,.intro,.sub,.lead,.empty,.readonly,.account-meta,.footer-note,.nav,.foot,.section p{color:#000}
-button,.btn,.filter,.signout,.password-toggle{box-shadow:none!important;border-color:transparent!important}
-.btn,.button,button.primary,.filter.active,.tabs button.active{background:transparent!important;color:var(--green,#16834a)!important;border-color:transparent!important}
-input,textarea,select{background:transparent!important;color:#000!important;border-color:transparent!important;border-bottom:1px solid #000!important;border-radius:0!important;box-shadow:none!important}
-input::placeholder,textarea::placeholder{color:#000!important;opacity:1}
-a{transition:color .18s ease,transform .18s ease}
-a:hover{color:var(--green,#16834a)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-.brand{display:inline-flex;align-items:center;gap:9px;color:#111!important;font-size:18px;font-weight:800;letter-spacing:-.45px;white-space:nowrap}.brand-globe{display:block;width:32px;height:32px;flex:0 0 32px;color:#16834a}</style>
-<style id="worldserva-text-only-cleanup">
-/* Site-wide directive: text-only controls; no icon artwork or card containers. */
-svg,img,picture,canvas.icon,.icon,.icons,[class*="icon-"],[class^="icon"],i[class*="fa"],i[class*="material"],.material-icons,.material-symbols,[aria-label*="icon" i]{display:none!important}
-*,*::before,*::after{box-shadow:none!important;text-shadow:none!important}
-div,article,section,aside,li,fieldset,form,.card,.panel,.tile,.box,.widget,.service,.listing,.item,.feature,.feature-card,.category-card,.stat-card,.dashboard-card,.auth-card,.form-card,.profile-card,.message-card,.modal,.dialog,.notice,.alert,.dropdown,.menu-item,.tab-panel,.content-panel{
-border-radius:0!important;box-shadow:none!important
-}
-.card,.panel,.tile,.box,.widget,.feature-card,.category-card,.stat-card,.dashboard-card,.auth-card,.form-card,.profile-card,.message-card,.modal,.dialog,.menu-item-card{
-background:transparent!important;border:0!important;outline:0!important
-}
-button,.btn,[role="button"],input[type="submit"],input[type="button"]{
-background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#16834a!important;font:inherit!important;font-weight:700!important;padding:5px 0!important
-}
-button:hover,.btn:hover,[role="button"]:hover,input[type="submit"]:hover,input[type="button"]:hover{color:#b42323!important}
-button:disabled,input[type="submit"]:disabled{color:#777!important;opacity:.65!important}
-body,html{background:#fff!important;color:#000!important}
-p,h1,h2,h3,h4,h5,h6,label,span,li,small,strong,b,td,th,legend,.muted,.hint,.intro,.sub,.lead,.description,.helper-text{color:#000}
-a,.link,.nav a,.back,.eyebrow,.success,.status:not(.error),[data-kind="success"],.positive,.available,.active{color:#16834a!important}
-.error,.status.error,[data-kind="error"],.negative,.danger,.invalid,.unavailable{color:#b42323!important}
-input,textarea,select{background:transparent!important;border:0!important;border-bottom:1px solid #888!important;border-radius:0!important;box-shadow:none!important;color:#000!important}
-input:focus,textarea:focus,select:focus{border-bottom-color:#16834a!important;outline:0!important}
-</style>
-<style id="worldserva-global-times-new-roman">
-/* Enforce Times New Roman consistently across every WORLDSERVA page and control. */
-html,body,body * ,body *::before,body *::after,
-input,button,select,textarea,option,optgroup,
-svg text,svg tspan,pre,code,kbd,samp{
-  font-family:"Times New Roman",Times,serif!important;
-}
+:root{font-family:"Times New Roman",Times,serif;color:#000;background:#fff;--green:#16834a;--red:#b42323;--muted:#555}
+*{box-sizing:border-box;box-shadow:none!important}body{margin:0;background:#fff;color:#000;font-size:16px;line-height:1.5}a{color:var(--green);text-decoration:none}a:hover{color:var(--red)}
+.wrap{width:min(800px,calc(100% - 32px));margin:auto}header{border-bottom:1px solid #ddd}.bar{height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:8px;font-weight:bold;color:#000}.brand svg{width:30px;height:30px}.nav{display:flex;gap:16px;font-size:14px}
+main{padding:30px 0 72px}.eyebrow{color:var(--green);text-transform:uppercase;letter-spacing:1.5px;font-size:12px;font-weight:bold}h1{font-size:clamp(30px,6vw,44px);line-height:1.1;margin:5px 0 8px;letter-spacing:-.5px}.intro{margin:0 0 24px;color:var(--muted)}
+.section{padding:22px 0;border-top:1px solid #ddd}h2{font-size:21px;margin:0 0 5px}.hint{margin:0 0 14px;color:var(--muted);font-size:14px}
+.group{padding:12px 0}.group h3{font-size:17px;margin:0 0 8px}.items{margin:0;padding-left:20px}.items li{padding:3px 0}.field{display:flex;flex-direction:column;gap:5px;margin:12px 0}.field label{font-weight:bold;font-size:14px}.field input,.field select,.field textarea{width:100%;max-width:560px;background:#fff;color:#000;border:0;border-bottom:1px solid #888;border-radius:0;padding:10px 2px;font:inherit}.field textarea{min-height:70px}.readonly{color:#444;overflow-wrap:anywhere}.btn{background:transparent;border:0;color:var(--green);font:inherit;font-weight:bold;padding:8px 0;cursor:pointer}.btn.danger{color:var(--red)}.status{min-height:20px;color:var(--green);font-size:13px}.status.error{color:var(--red)}
+details{padding:12px 0;border-top:1px solid #eee}summary{cursor:pointer;font-size:17px;font-weight:bold;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:"＋";float:right;font-weight:normal}details[open] summary:after{content:"−"}
+.action-row{display:flex;flex-wrap:wrap;gap:18px;align-items:center}.danger-note{color:var(--red);font-size:14px}
+@media(max-width:520px){.nav{gap:10px;font-size:13px}.bar{height:58px}main{padding-top:24px}}
 </style>
 </head>
 <body>
-<header><div class="wrap bar"><a class="brand" href="../" aria-label="worldserva home"><svg class="brand-globe" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M4.8 20h30.4M20 4c5 4.2 7.5 9.5 7.5 16S25 31.8 20 36M20 4c-5 4.2-7.5 9.5-7.5 16S15 31.8 20 36M8.2 10.5c3.2 2.3 7.2 3.5 11.8 3.5s8.6-1.2 11.8-3.5M8.2 29.5C11.4 27.2 15.4 26 20 26s8.6 1.2 11.8 3.5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/><g fill="#16834a" stroke="#fff" stroke-width="1.1"><circle cx="8.2" cy="10.5" r="2.8"/><circle cx="31.8" cy="10.5" r="2.8"/><circle cx="20" cy="4" r="2.8"/><circle cx="20" cy="36" r="2.8"/><circle cx="4" cy="20" r="2.8"/><circle cx="36" cy="20" r="2.8"/></g></svg><span>worldserva</span></a><nav class="nav"><a href="../portal/">Workspace</a><a href="../">Home</a></nav></div></header>
+<header><div class="wrap bar"><a class="brand" href="../" aria-label="WORLDSERVA home"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#16834a" stroke-width="2"/><path d="M4 20h32M20 4c10 9 10 23 0 32M20 4c-10 9-10 23 0 32M8 10c8 5 16 5 24 0M8 30c8-5 16-5 24 0" fill="none" stroke="#16834a" stroke-width="1.4"/></svg><span>worldserva</span></a><nav class="nav"><a href="../">Home</a><a href="../community/">Community</a></nav></div></header>
 <main class="wrap">
-<div class="eyebrow">Your account</div><h1>Account settings</h1><p class="intro">Manage the details and preferences connected to your WORLDSERVA account.</p>
-<section class="section"><h2>Personal details</h2><p class="hint">Your display name is shown in your member workspace.</p>
-<div class="field"><label>Email address</label><div class="readonly" id="email">Loading account…</div></div>
+<div class="eyebrow">Member settings</div><h1>Account</h1><p class="intro">Your profile, preferences, activity, and account controls—neatly organized.</p>
+<section class="section" id="identity"><h2>1. Identity &amp; Profile</h2><p class="hint">Manage the information displayed on your member profile.</p>
+<div class="field"><label>Email address (primary login)</label><div class="readonly" id="email">Loading account…</div></div>
+<div class="field"><label>Account ID (unique)</label><div class="readonly" id="accountId">Loading…</div></div>
 <form id="profileForm">
+<div class="field"><label for="username">Username / handle</label><input id="username" name="username" maxlength="40" placeholder="@username"></div>
 <div class="field"><label for="displayName">Display name</label><input id="displayName" name="displayName" maxlength="80" autocomplete="name" required></div>
-<div class="field"><label for="language">Preferred language</label><select id="language" name="language"><option value="en">English</option><option value="sw">Kiswahili</option><option value="fr">French</option><option value="ar">Arabic</option><option value="es">Spanish</option></select></div>
-<p class="hint">Your language preference is saved to your account. Full translations will be introduced as individual areas are localised.</p>
-<button class="btn" id="saveProfile" type="submit">Save changes</button><p class="status" id="profileStatus" role="status" aria-live="polite"></p>
-</form></section>
-<section class="section"><h2>Change password</h2><p class="hint">Choose a strong password you do not use on other websites.</p>
-<form id="passwordForm">
-<div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></div>
-<div class="field"><label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></div>
-<button class="btn" id="savePassword" type="submit">Update password</button><p class="status" id="passwordStatus" role="status" aria-live="polite"></p>
-</form></section>
-<section class="section" id="deleteAccountSection"><h2>Delete account</h2><p class="hint">Permanently delete your WORLDSERVA account and associated account access. This action cannot be undone.</p><p class="danger">To continue, confirm that you understand your account will be permanently deleted.</p><button class="btn" id="deleteAccount" type="button" style="color:#b42323!important">Delete account permanently</button><p class="status error" id="deleteAccountStatus" role="status" aria-live="polite"></p></section>
-<section class="section"><h2>Sign out</h2><p class="hint">Sign out of this WORLDSERVA account on this device.</p><button class="btn secondary" id="signOut" type="button">Sign out</button><p class="status" id="signOutStatus" role="status" aria-live="polite"></p></section>
+<div class="field"><label for="bio">Bio / short description</label><textarea id="bio" name="bio" maxlength="240" placeholder="A little about you"></textarea></div>
+<div class="field"><label for="pronouns">Pronouns (optional)</label><input id="pronouns" name="pronouns" maxlength="40" placeholder="Optional"></div>
+<div class="field"><label for="location">Location (optional)</label><input id="location" name="location" maxlength="100" placeholder="City or region"></div>
+<div class="field"><label for="website">Website / social links (optional)</label><input id="website" name="website" maxlength="250" placeholder="https://"></div>
+<div class="field"><label for="language">Language preference</label><select id="language" name="language"><option value="en">English</option><option value="sw">Kiswahili</option><option value="fr">French</option><option value="ar">Arabic</option><option value="es">Spanish</option></select></div>
+<button class="btn" id="saveProfile" type="submit">Save profile</button><p class="status" id="profileStatus" role="status" aria-live="polite"></p></form>
+<p class="hint">Profile photo/avatar: edit this through your profile page when photo management is available.</p>
+</section>
+<section class="section" id="settings"><h2>2. Account Settings</h2>
+<div class="group"><h3>Email preferences</h3><p class="hint">Email notifications on/off and preference controls.</p></div>
+<div class="group"><h3>Password &amp; security settings</h3><form id="passwordForm"><div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></div><div class="field"><label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></div><button class="btn" id="savePassword" type="submit">Change password</button><p class="status" id="passwordStatus" role="status" aria-live="polite"></p></form></div>
+<ul class="items"><li>Two-factor authentication (2FA)</li><li>Connected accounts (Google, Apple, etc.)</li><li>Timezone</li><li>Theme (light / dark)</li><li>Privacy settings (public / private profile)</li></ul>
+</section>
+<section class="section" id="learning"><h2>3. Learning / Study Data</h2><ul class="items"><li>Enrolled classes</li><li>Completed classes / progress</li><li>Saved / bookmarked content (Favourites)</li><li>Study history</li><li>Certificates / achievements</li><li>Notes or study materials</li></ul></section>
+<section class="section" id="community-data"><h2>4. Social &amp; Community (Alliance)</h2><ul class="items"><li>Followers / following</li><li>Groups / alliances joined</li><li>Posts, comments, replies</li><li>Reactions / likes given</li><li>Mentions / tags</li><li>Blocked / muted users</li></ul></section>
+<section class="section" id="discovery"><h2>5. Activity &amp; Discovery (Spotlight)</h2><ul class="items"><li>Recommended content history</li><li>Viewed / watched history</li><li>Search history</li><li>Interests / topics selected</li><li>Recently viewed</li></ul></section>
+<section class="section" id="security"><h2>6. Security &amp; Access</h2><ul class="items"><li>Login history / active sessions</li><li>Devices logged in</li><li>Password reset options</li><li>Account recovery email / phone</li><li>Data download / export</li></ul></section>
+<section class="section" id="notifications"><h2>7. Notifications</h2><ul class="items"><li>Email notifications</li><li>Push notifications</li><li>In-app alerts</li><li>Digest frequency</li><li>Mute options</li></ul></section>
+<section class="section" id="billing"><h2>8. Billing (if paid features)</h2><ul class="items"><li>Subscription plan</li><li>Payment methods</li><li>Billing history / invoices</li><li>Upgrade / cancel options</li></ul></section>
+<section class="section" id="support"><h2>9. Support &amp; Legal</h2><ul class="items"><li><a href="../help-desk/">Help center / contact support</a></li><li>Terms of service acceptance</li><li>Privacy policy acceptance</li><li>Report a problem</li><li>Feedback / suggestions</li></ul></section>
+<section class="section" id="backend"><h2>10. Admin / Backend (account records)</h2><p class="hint">Administrative records are stored by the platform and are not displayed as editable profile fields.</p><ul class="items"><li>Account creation date</li><li>Last login</li><li>Account status (active / suspended / deleted)</li><li>Role / permissions</li><li>Verification status (email / phone verified)</li></ul></section>
+<section class="section" id="navigation"><h2>11. Back</h2><a class="btn" href="../community/">← Back to community</a></section>
+<section class="section" id="signout"><h2>12. Sign out</h2><p class="hint">Sign out of this account on this device.</p><button class="btn" id="signOut" type="button">Sign out</button><p class="status" id="signOutStatus" role="status" aria-live="polite"></p></section>
+<section class="section" id="deleteAccountSection"><h2>13. Delete account</h2><p class="danger-note">Permanently delete your account. This cannot be undone.</p><button class="btn danger" id="deleteAccount" type="button">Delete account permanently</button><p class="status error" id="deleteAccountStatus" role="status" aria-live="polite"></p></section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../auth/config.js"></script><script src="./account.js"></script>
-<script src="../assets/worldserva-translate.js" defer></script>
-<script src="../assets/worldserva-back.js" defer></script></body></html>
-<style>
-.brand,.nav a,.eyebrow,.back{color:#16834a!important}.status[data-kind="error"]{color:#b42323!important}
-</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../auth/config.js"></script><script src="./account.js"></script><script src="../assets/worldserva-translate.js" defer></script><script src="../assets/worldserva-back.js" defer></script>
+</body></html>
