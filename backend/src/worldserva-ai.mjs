@@ -100,7 +100,7 @@ export function createWorldservaAIHandler({
         const providerError = result?.error || {};
         console.error("[WORLDSERVA AI] Provider request failed:", JSON.stringify({ status: upstream.status, type: providerError.type || null, code: providerError.code || null, message: providerError.message || null }));
         const status = upstream.status === 429 ? 429 : upstream.status >= 500 ? 502 : 502;
-        return send(res, status, { ok: false, error: upstream.status === 429 ? "AI is busy right now. Please try again shortly." : "The AI provider could not complete the request." });
+        const quotaExhausted = providerError.code === "insufficient_quota" || providerError.code === "credit_balance_exhausted" || /quota|credit balance|billing/i.test(providerError.message || "");\n        const message = upstream.status === 429 ? (quotaExhausted ? "WORLDSERVA AI is unavailable because the OpenAI API account has exhausted its credits. The owner must add API credits to restore AI responses." : "WORLDSERVA AI is receiving too many requests right now. Please wait and try again.") : "The AI provider could not complete the request.";\n        return send(res, status, { ok: false, error: message });
       }
       const reply = extractOutputText(result);
       if (!reply) return send(res, 502, { ok: false, error: "The AI provider returned an empty answer." });
