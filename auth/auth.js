@@ -20,6 +20,11 @@
   const heading = $("heading");
   const intro = $("intro");
   const emailInput = $("email");
+  const otpPanel = $("otpVerification");
+  const otpInput = $("emailOtp");
+  const verifyOtpButton = $("verifyOtpButton");
+  const resendOtpButton = $("resendOtpButton");
+  let pendingOtpEmail = "";
 
   let mode = "login";
   let client = null;
@@ -152,6 +157,33 @@
   if (isRecoveryLink) setMode("recovery");
   else if (queryParams.get("mode") === "signup") setMode("signup");
 
+  const verifyEmailOtp = async (resend = false) => {
+    const token = otpInput.value.trim();
+    if (!pendingOtpEmail) { setStatus("Please create your account again to request a verification code.", "error"); return; }
+    if (!resend && !/^\\d{6}$/.test(token)) { otpInput.focus(); setStatus("Enter the 6-digit code from your email.", "error"); return; }
+    verifyOtpButton.disabled = true; resendOtpButton.disabled = true;
+    setStatus(resend ? "Sending a new verification code…" : "Verifying your email code…");
+    try {
+      if (resend) {
+        const { error } = await client.auth.resend({ type: "signup", email: pendingOtpEmail });
+        if (error) throw error;
+        otpInput.value = "";
+        setStatus("A new one-time code has been sent to " + pendingOtpEmail + ".", "success");
+      } else {
+        const { data, error } = await client.auth.verifyOtp({ email: pendingOtpEmail, token, type: "signup" });
+        if (error) throw error;
+        if (!data.session) throw new Error("Email verified, but sign-in session was not created. Please sign in.");
+        await bootstrapMember();
+        setStatus("Email verified. Opening your WORLDSERVA workspace…", "success");
+        window.location.assign("../portal/");
+      }
+    } catch (error) { setStatus(friendlyError(error), "error"); }
+    finally { verifyOtpButton.disabled = false; resendOtpButton.disabled = false; }
+  };
+  verifyOtpButton.addEventListener("click", () => verifyEmailOtp(false));
+  resendOtpButton.addEventListener("click", () => verifyEmailOtp(true));
+  otpInput.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); verifyEmailOtp(false); } });
+
   form.addEventListener("submit", async event => {
     event.preventDefault();
     setStatus("");
@@ -207,9 +239,13 @@
         if (error) throw error;
 
         if (!data.session) {
-          form.reset();
-          setMode("login");
-          setStatus("Account request received. Check your email for a confirmation link, then sign in.", "success");
+          pendingOtpEmail = email;
+          otpPanel.hidden = false;
+          form.hidden = true;
+          tabs.hidden = true;
+          otpInput.value = "";
+          otpInput.focus();
+          setStatus("A one-time verification code has been sent to " + email + ". Enter it below.", "success");
           return;
         }
       } else {
