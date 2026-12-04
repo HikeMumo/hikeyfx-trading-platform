@@ -145,6 +145,9 @@
 
   const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
   const queryParams = new URLSearchParams(window.location.search);
+  if (queryParams.get("error") === "email_not_confirmed") {
+    setStatus("Please confirm your email address using the link we sent before signing in.", "error");
+  }
   const isRecoveryLink = hashParams.get("type") === "recovery" || queryParams.get("type") === "recovery";
   if (isRecoveryLink) setMode("recovery");
   else if (queryParams.get("mode") === "signup") setMode("signup");
@@ -210,8 +213,13 @@
           return;
         }
       } else {
-        const { error } = await client.auth.signInWithPassword({ email, password });
+        const { data: signInData, error } = await client.auth.signInWithPassword({ email, password });
         if (error) throw error;
+        const signedInUser = signInData?.user;
+        if (signedInUser && !(signedInUser.email_confirmed_at || signedInUser.confirmed_at)) {
+          await client.auth.signOut();
+          throw new Error("email not confirmed");
+        }
       }
 
       const { data: sessionData, error: sessionError } = await client.auth.getSession();
