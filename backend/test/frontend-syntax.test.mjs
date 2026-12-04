@@ -39,6 +39,7 @@ test("Services directory is numbered and searchable; member workspace opens the 
   assert.match(directory, /1\. Everyday services/);
   assert.equal((directory.match(/<li>/g) || []).length, 53);
   assert.doesNotMatch(directory, /Planned/i);
+  await assert.rejects(read("services/services.js"), { code: "ENOENT" });
   assert.match(portal, /iframe src="\.\.\/community\//);
   assert.match(portal, /href="\.\.\/services\/">Services/);
   assert.match(portal, /href="\.\.\/service-market\/">Find services/);
