@@ -10,7 +10,7 @@ const parse = (source, name) => assert.doesNotThrow(() => new vm.Script(source, 
 test("WORLDSERVA public homepage exposes account access and six service categories", async () => {
   const html = await read("index.html");
   assert.match(html, /WORLDSERVA/);
-  assert.match(html, /id="homeSearch"/);
+  assert.match(html, /id="homeSearch"/);\n  assert.match(html, /id="wsAiLaunch"[\\s\\S]*?ws-ai-launch-mark/);\n  assert.match(html, /id="wsAiMic"[\\s\\S]*?<svg/);\n  assert.match(html, /#wsAiMic svg,#wsAiLaunch \\.ws-ai-launch-mark/);
   assert.match(html, /action="\.\/services\/" method="get"/);
   assert.match(html, /href="\.\/auth\/"/);
   assert.match(html, /href="\.\/auth\/\?mode=signup"/);
