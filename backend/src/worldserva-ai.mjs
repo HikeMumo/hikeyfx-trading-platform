@@ -1,6 +1,11 @@
 const MAX_MESSAGE_CHARS = 3000;
 const MAX_HISTORY_ITEMS = 12;
 const MAX_HISTORY_CHARS = 3000;
+const MAX_ATTACHMENTS_PER_MESSAGE = 5;
+const MAX_ATTACHMENT_BYTES = 8 * 1024 * 1024;
+const MAX_TOTAL_ATTACHMENT_BYTES = 12 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg','image/png','image/webp','image/gif']);
+const ALLOWED_TEXT_TYPES = new Set(['text/plain','text/markdown','text/csv','application/json']);
 
 // Environment variables can accidentally contain invisible direction marks
 // when copied from formatted text. Fetch headers must contain ByteString data.
@@ -42,6 +47,31 @@ export function createWorldservaAIHandler({
         return send(res, 400, { ok: false, error: `Message must contain 1–${MAX_MESSAGE_CHARS} characters.` });
       }
 
+      const attachments = Array.isArray(body.attachments) ? body.attachments : [];
+      if (attachments.length > MAX_ATTACHMENTS_PER_MESSAGE) return send(res, 400, { ok: false, error: "Attach no more than 5 files per message." });
+      let totalAttachmentBytes = 0;
+      const content = [{ type: "input_text", text: message }];
+      for (const file of attachments) {
+        if (!file || typeof file.name !== "string" || typeof file.type !== "string" || typeof file.data !== "string") return send(res, 400, { ok: false, error: "One of the uploaded files is invalid." });
+        const match = file.data.match(/^data:([^;,]+);base64,([A-Za-z0-9+/=]+)$/);
+        if (!match || match[1] !== file.type) return send(res, 400, { ok: false, error: "An uploaded file has an invalid data format." });
+        const bytes = Buffer.from(match[2], "base64");
+        if (!bytes.length || bytes.length > MAX_ATTACHMENT_BYTES) return send(res, 413, { ok: false, error: "Each file must be 8 MB or smaller." });
+        totalAttachmentBytes += bytes.length;
+        if (totalAttachmentBytes > MAX_TOTAL_ATTACHMENT_BYTES) return send(res, 413, { ok: false, error: "The combined upload must be 12 MB or smaller." });
+        const safeName = file.name.replace(/[^A-Za-z0-9._ -]/g, "_").slice(0, 120) || "upload";
+        if (ALLOWED_IMAGE_TYPES.has(file.type)) {
+          content.push({ type: "input_image", image_url: file.data, detail: "auto" });
+        } else if (file.type === "application/pdf" && safeName.toLowerCase().endsWith(".pdf")) {
+          content.push({ type: "input_file", filename: safeName, file_data: file.data });
+        } else if (ALLOWED_TEXT_TYPES.has(file.type)) {
+          const textContent = bytes.toString("utf8");
+          content.push({ type: "input_text", text: "\n\nUploaded file: " + safeName + "\n" + textContent.slice(0, 100000) });
+        } else {
+          return send(res, 415, { ok: false, error: "Unsupported file type. Upload JPG, PNG, WEBP, GIF, PDF, TXT, MD, CSV or JSON." });
+        }
+      }
+
       const history = Array.isArray(body.messages) ? body.messages.slice(-MAX_HISTORY_ITEMS) : [];
       let historyChars = 0;
       const input = [];
@@ -52,7 +82,7 @@ export function createWorldservaAIHandler({
         historyChars += content.length;
         input.push({ role: item.role, content });
       }
-      input.push({ role: "user", content: message });
+      input.push({ role: "user", content });
 
       const upstream = await fetchImpl("https://api.openai.com/v1/responses", {
         method: "POST",
@@ -74,7 +104,7 @@ export function createWorldservaAIHandler({
       }
       const reply = extractOutputText(result);
       if (!reply) return send(res, 502, { ok: false, error: "The AI provider returned an empty answer." });
-      return send(res, 200, { ok: true, reply });
+      return send(res, 200, { ok: true, reply, uploadsRemaining: Number.isInteger(body.uploadUsage?.remaining) ? body.uploadUsage.remaining : null });
     } catch (error) {
       console.error("[WORLDSERVA AI] Request failed:", error?.name || "Error", error?.message || "Unknown error");
       return send(res, error.statusCode || 502, { ok: false, error: error.name === "TimeoutError" ? "The AI request timed out. Please try again." : "Unable to reach WORLDSERVA AI right now." });
