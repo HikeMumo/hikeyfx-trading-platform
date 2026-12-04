@@ -69,6 +69,13 @@
       return;
     }
     const user = data.session.user;
+    // Account confirmation may send members directly here before the auth page's
+    // bootstrap callback has run. Ensure the member profile exists in this path too.
+    const { error: bootstrapError } = await client.rpc("worldserva_bootstrap_member");
+    if (bootstrapError) {
+      fail("Your account is signed in, but workspace setup could not finish. Please try signing in again.");
+      return;
+    }
     const displayName = user.user_metadata?.display_name || user.user_metadata?.full_name || "";
     const firstName = displayName.trim().split(/\s+/)[0];
     const nameNode = document.getElementById("name");
