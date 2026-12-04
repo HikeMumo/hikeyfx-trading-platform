@@ -10,6 +10,8 @@ on:
       - worldserva-from-scratch
     paths:
       - "index.html"
+      - "assets/**"
+      - "language/**"
       - "backend/**"
       - "auth/**"
       - "portal/**"
@@ -26,6 +28,8 @@ on:
       - development/phase-1-foundation
     paths:
       - "index.html"
+      - "assets/**"
+      - "language/**"
       - "backend/**"
       - "auth/**"
       - "portal/**"
@@ -54,6 +58,11 @@ jobs:
           node --check auth/auth.js
           node --check trading/indicators.js
           node --check portal/member.js
+          node --check account/account.js
+          node --check services/services.js
+          node --check provider/provider.js
+          node --check admin/admin.js
+          node --check assets/worldserva-translate.js
           node --check backend/src/server.mjs
           node --check backend/src/execution-gateway.mjs
           node --check backend/src/supabase.mjs
