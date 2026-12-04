@@ -24,12 +24,14 @@
     $("pronouns").value=metadata.pronouns||"";
     $("location").value=metadata.location||"";
     $("website").value=metadata.website||"";
+    const preferred=localStorage.getItem("worldserva_language")||metadata.preferred_language||"en";$("language").value=["en","sw","fr","ar","es"].includes(preferred)?preferred:"site";
     if(publicProfile?.avatar_url){currentAvatarUrl=publicProfile.avatar_url;$("avatarPreview").src=publicProfile.avatar_url;$("avatarPreview").style.display="block";}
   }
   $("profileForm").addEventListener("submit",async event=>{
     event.preventDefault();
     const username=$("username").value.trim().replace(/^@+/,"");
     const displayName=$("displayName").value.trim();
+    const selectedLanguage=$("language").value,language=selectedLanguage==="site"?(localStorage.getItem("worldserva_language")||(user.user_metadata||{}).preferred_language||"en"):selectedLanguage;
     const bio=$("bio").value.trim(),pronouns=$("pronouns").value.trim();
     const locationValue=$("location").value.trim(),website=$("website").value.trim();
     if(displayName.length<2){setStatus("profileStatus","Enter a display name with at least 2 characters.",true);return;}
@@ -38,10 +40,10 @@
     $("saveProfile").disabled=true;setStatus("profileStatus","Saving profile…");
     const {data,error}=await client.auth.updateUser({data:{
       ...(user.user_metadata||{}),username,display_name:displayName,bio,pronouns,
-      location:locationValue,website
+      location:locationValue,website,preferred_language:language
     }});
     if(error){setStatus("profileStatus",error.message,true);}
-    else{user=data.user;const {data:publicRow,error:publicError}=await client.from("profiles").update({display_name:displayName}).eq("id",user.id).select("id").maybeSingle();if(publicError||!publicRow)setStatus("profileStatus","Account profile saved, but the public display name could not sync. "+(publicError?.message||"Profile row unavailable."),true);else setStatus("profileStatus","Your profile details have been saved.");}
+    else{user=data.user;const {data:publicRow,error:publicError}=await client.from("profiles").update({display_name:displayName}).eq("id",user.id).select("id").maybeSingle();if(publicError||!publicRow)setStatus("profileStatus","Account profile saved, but the public display name could not sync. "+(publicError?.message||"Profile row unavailable."),true);else{setStatus("profileStatus","Your profile details have been saved.");if(selectedLanguage!=="site"){const names={en:"English",sw:"Kiswahili",fr:"French",ar:"Arabic",es:"Spanish"};localStorage.setItem("worldserva_language",language);localStorage.setItem("worldserva_language_name",names[language]||language);window.setTimeout(()=>location.reload(),650);}}}
     $("saveProfile").disabled=false;
   });
   let avatarFile=null;
