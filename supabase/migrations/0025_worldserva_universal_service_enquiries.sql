@@ -47,7 +47,7 @@ create index if not exists service_enquiries_customer_idx on public.service_enqu
 create index if not exists service_enquiries_queue_idx on public.service_enquiries(status,created_at desc);
 alter table public.service_enquiries enable row level security;
 revoke all on public.service_enquiries from public,anon,authenticated;
-grant select on public.service_enquiries to authenticated;
+grant select(id,category_id,customer_user_id,request_message,location_text,status,created_at,updated_at) on public.service_enquiries to authenticated;
 create policy "Customers read own service enquiries" on public.service_enquiries
  for select to authenticated using(customer_user_id=(select auth.uid()));
 
