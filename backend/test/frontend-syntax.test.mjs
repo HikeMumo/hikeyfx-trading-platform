@@ -167,19 +167,17 @@ test("member workspace loads only published provider listings into live marketpl
   assert.match(js, /service_categories\(name\)/);
 });
 
-test("Service directory and live provider marketplace are connected and searchable", async () => {
+test("Services directory stays a plain numbered search list and provider discovery is functional", async () => {
   const directory = await read("services/index.html");
-  const directoryJs = await read("services/services.js");
   const market = await read("service-market/index.html");
   const marketJs = await read("service-market/service-market.js");
   assert.match(directory, /id="serviceSearch"/);
   assert.match(directory, /1\. Everyday services/);
   assert.equal((directory.match(/<li>/g) || []).length, 53);
-  assert.match(directoryJs, /\.eq\("status","published"\)/);
-  assert.match(directoryJs, /group_key/);
-  assert.match(directoryJs, /new URLSearchParams\(location\.search\)/);
-  assert.match(directoryJs, /worldserva_create_service_request/);
-  parse(directoryJs, "services/services.js");
+  assert.doesNotMatch(directory, /Planned/i);
+  const inline = [...directory.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .filter(match => !/\bsrc\s*=/.test(match[1]) && match[2].trim());
+  inline.forEach((match, index) => parse(match[2], `services-directory-inline-${index + 1}.js`));
   assert.match(market, /id="search"/);
   assert.match(market, /id="category"/);
   assert.match(market, /id="listings"/);
@@ -188,7 +186,7 @@ test("Service directory and live provider marketplace are connected and searchab
   parse(marketJs, "service-market/service-market.js");
 });
 
-test("public homepage links directly to the published services marketplace", async () => {
+test("public homepage links to the Services directory", async () => {
   const html = await read("index.html");
   assert.match(html, /href="\.\/services\/">Explore service listings/);
 });
