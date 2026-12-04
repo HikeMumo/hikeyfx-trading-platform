@@ -22,7 +22,7 @@
   if(error){$("myProducts").textContent=error.message;return;}ownIds=new Set((data||[]).map(x=>x.id));render();
   if(!data?.length){$("myProducts").textContent="You have not submitted products yet.";return;}
   const details=await Promise.all(data.map(async p=>{const {data:q}=await db.from("product_enquiries").select("id,buyer_id,message,created_at,status").eq("product_id",p.id).order("created_at",{ascending:false});return {...p,enquiries:q||[]};}));
-  $("myProducts").innerHTML=details.map(p=>'<article class="product"><b>'+esc(p.title)+'</b> · <span class="meta">'+esc(p.status)+'</span><p class="meta">'+p.enquiries.length+' buyer enquiry(s)</p>'+p.enquiries.map(q=>'<div class="enquiry"><p class="meta">Buyer account '+esc(q.buyer_id)+' · '+esc(q.status)+' · '+esc(new Date(q.created_at).toLocaleString())+'</p><p>'+esc(q.message)+'</p></div>').join("")+'</article>').join("");
+  $("myProducts").innerHTML=details.map(p=>'<article class="product"><b>'+esc(p.title)+'</b> · <span class="meta">'+esc(p.status)+'</span><p class="meta">'+p.enquiries.length+' buyer enquiry(s)</p>'+p.enquiries.map(q=>'<div class="enquiry"><p class="meta">Buyer account '+esc(q.buyer_id)+' · '+esc(q.status)+' · '+esc(new Date(q.created_at).toLocaleString())+'</p><p>'+esc(q.message)+'</p><a href="../inbox/?user='+encodeURIComponent(q.buyer_id)+'">Reply in Inbox</a></div>').join("")+'</article>').join("");
  }
  $("search").addEventListener("input",render);
  $("productForm").addEventListener("submit",async e=>{
