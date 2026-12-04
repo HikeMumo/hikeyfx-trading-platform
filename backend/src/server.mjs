@@ -9,6 +9,7 @@ import { ExecutionGateway } from "./execution-gateway.mjs";
 import { createSupabaseExecutionRepository } from "./execution-persistence.mjs";
 import { createHttpCounterpartyAdapter } from "./http-counterparty-adapter.mjs";
 import { createWorldservaAIHandler } from "./worldserva-ai.mjs";
+import { createWorldservaTranslationHandler } from "./worldserva-translation.mjs";
 
 const HOST = "0.0.0.0";
 const PORT = Number(process.env.PORT || 8787);
@@ -152,6 +153,14 @@ export function createApp(engine = null, marketData = fetchTraderMadeQuotes, aut
       });
       return res.end();
     }
+    if (url.pathname === "/api/v1/worldserva/translate") {
+      const translationHandler = createWorldservaTranslationHandler();
+      return translationHandler(req, res, async () => {
+        try { return await readJson(req, 12_000); }
+        catch (error) { throw error; }
+      }, send);
+    }
+
     if (req.method === "POST" && url.pathname === "/api/v1/worldserva/ai/chat") {
       const clientAddress = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").toString().split(",")[0].trim();
       const now = Date.now();
