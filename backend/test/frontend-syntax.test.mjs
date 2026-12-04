@@ -177,7 +177,7 @@ test("Service directory and live provider marketplace are connected and searchab
   assert.equal((directory.match(/<li>/g) || []).length, 53);
   assert.match(directoryJs, /\.eq\("status","published"\)/);
   assert.match(directoryJs, /group_key/);
-  assert.match(directoryJs, /new URLSearchParams\(window\.location\.search\)/);
+  assert.match(directoryJs, /new URLSearchParams\(location\.search\)/);
   assert.match(directoryJs, /worldserva_create_service_request/);
   parse(directoryJs, "services/services.js");
   assert.match(market, /id="search"/);
