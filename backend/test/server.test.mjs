@@ -468,3 +468,28 @@ test("WORLDSERVA translation proxy refuses requests until its Azure credentials 
   assert.equal(result.status, 503);
   assert.equal(result.payload.ok, false);
 });
+
+
+test("WORLDSERVA uses the backup provider for languages outside Azure's text-translation list", async () => {
+  let requested;
+  let result;
+  const handler = createWorldservaTranslationHandler({
+    apiKey: "", region: "",
+    fetchImpl: async url => {
+      requested = new URL(url);
+      return {
+        ok: true, status: 200,
+        json: async () => ({ responseStatus: 200, quotaFinished: false, responseData: { translatedText: "Javanese result" } })
+      };
+    }
+  });
+  await handler(
+    { method: "POST", url: "/api/v1/worldserva/translate" }, {},
+    async () => ({ q: "Hello", target: "jv" }),
+    (_res, status, payload) => { result = { status, payload }; }
+  );
+  assert.equal(requested.origin, "https://api.mymemory.translated.net");
+  assert.equal(requested.pathname, "/get");
+  assert.equal(requested.searchParams.get("langpair"), "en|jv");
+  assert.deepEqual(result, { status: 200, payload: { ok: true, translatedText: "Javanese result" } });
+});
