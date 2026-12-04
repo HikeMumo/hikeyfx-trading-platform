@@ -9,7 +9,9 @@
   $("status").textContent="Fetching reference rate…";$("converted").textContent="—";
   try{
    let data=cache.get(base);
-   if(!data){const res=await fetch("https://open.er-api.com/v6/latest/"+encodeURIComponent(base));if(!res.ok)throw new Error("Rate provider returned HTTP "+res.status);data=await res.json();if(data.result!=="success"||!data.rates)throw new Error("Rate data is unavailable.");cache.set(base,data);}
+   if(!data){try{const saved=JSON.parse(localStorage.getItem("worldserva-fx-"+base)||"null");if(saved&&saved.expires>Date.now()&&saved.payload?.result==="success")data=saved.payload;}catch(_){}}
+   if(!data){const res=await fetch("https://open.er-api.com/v6/latest/"+encodeURIComponent(base));if(!res.ok)throw new Error("Rate provider returned HTTP "+res.status);data=await res.json();if(data.result!=="success"||!data.rates)throw new Error("Rate data is unavailable.");try{localStorage.setItem("worldserva-fx-"+base,JSON.stringify({payload:data,expires:(data.time_next_update_unix||0)*1000}));}catch(_){}}
+   cache.set(base,data);
    const rate=base===quote?1:data.rates[quote];if(!Number.isFinite(rate))throw new Error("This currency pair is not currently supported.");
    const value=amount*rate;$("converted").textContent=new Intl.NumberFormat(undefined,{maximumFractionDigits:4}).format(value)+" "+quote;
    $("rate").textContent="1 "+base+" = "+new Intl.NumberFormat(undefined,{maximumFractionDigits:6}).format(rate)+" "+quote;
