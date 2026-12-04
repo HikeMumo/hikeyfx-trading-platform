@@ -42,6 +42,23 @@
     else{$("passwordForm").reset();setStatus("passwordStatus","Password updated successfully.");}
     $("savePassword").disabled=false;
   });
+  $("deleteAccount").addEventListener("click",async()=>{
+    const confirmed=window.confirm("Permanently delete your WORLDSERVA account? This cannot be undone.");
+    if(!confirmed)return;
+    const typed=window.prompt('Type DELETE to confirm permanent account deletion.');
+    if(typed!=="DELETE"){setStatus("deleteAccountStatus","Deletion cancelled. Type DELETE exactly to confirm.",true);return;}
+    const button=$("deleteAccount");button.disabled=true;setStatus("deleteAccountStatus","Deleting your account securely…");
+    try{
+      const {data:{session},error:sessionError}=await client.auth.getSession();
+      if(sessionError||!session){throw new Error("Your session has expired. Please sign in again.");}
+      const {data,error}=await client.functions.invoke("worldserva-delete-account",{headers:{Authorization:"Bearer "+session.access_token},body:{confirm:"DELETE"}});
+      if(error)throw error;
+      if(!data?.ok)throw new Error(data?.error||"Account deletion could not be confirmed.");
+      await client.auth.signOut();
+      setStatus("Your account has been permanently deleted.");
+      window.location.replace("../");
+    }catch(error){setStatus("Account deletion failed: "+(error.message||"Please try again."),true);button.disabled=false;}
+  });
   $("signOut").addEventListener("click",async()=>{
     $("signOut").disabled=true;setStatus("signOutStatus","Signing out…");
     const {error}=await client.auth.signOut();
