@@ -119,6 +119,15 @@ body>header>.wrap.bar{height:100%!important;width:100%!important;max-width:none!
 /* The fixed site header must be hidden while the full-screen AI workspace is open, so its chat controls remain unobstructed. */
 body.ws-ai-active>header{display:none!important;visibility:hidden!important;pointer-events:none!important;}
 </style>
+<style id="worldserva-ai-plain-small-chat-text">
+/* AI conversation should read as compact plain text: no oversized typography or dark message cards/bubbles. */
+.ws-ai-messages{font-size:12px!important;line-height:1.55!important;gap:14px!important;padding:16px 18px!important;}
+.ws-ai-message,.ws-ai-message.user{background:transparent!important;color:#000!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;margin:0!important;max-width:100%!important;font-size:12px!important;line-height:1.55!important;font-weight:400!important;}
+.ws-ai-message *,.ws-ai-message.user *{background:transparent!important;color:#000!important;font-size:12px!important;line-height:1.55!important;box-shadow:none!important;}
+.ws-ai-message-wrap{max-width:100%!important;width:100%!important;}
+.ws-ai-message-wrap.user{align-items:flex-end!important;text-align:right!important;}
+.ws-ai-message-wrap:not(.user){align-items:flex-start!important;text-align:left!important;}
+</style>
 </head>
 <body>
 <header>
