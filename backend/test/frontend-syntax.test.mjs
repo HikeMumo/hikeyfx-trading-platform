@@ -249,8 +249,8 @@ test("WORLDSERVA interactive page scripts parse and expose actual workflows", as
   const inbox = await read("inbox/index.html");
   const assistant = await read("virtual-assistant/index.html");
   for (const [path, html] of [["inbox/index.html", inbox], ["virtual-assistant/index.html", assistant]]) {
-    const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-      .filter(match => !/\\bsrc\\s*=/.test(match[1]) && match[2].trim());
+    const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+      .filter(match => !/\bsrc\s*=/.test(match[1]) && match[2].trim());
     scripts.forEach((match, index) => parse(match[2], path + "-inline-" + (index + 1)));
   }
   assert.match((await read("jobs/jobs.js")), /application-status/);
