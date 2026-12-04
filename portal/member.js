@@ -63,7 +63,7 @@
       if(error){button.disabled=false;alert(error.message);return;}await loadCustomerRequests(client,user);
     }));
   }
-  client.auth.getSession().then(({ data, error }) => {
+  client.auth.getSession().then(async ({ data, error }) => {
     if (error || !data.session) {
       window.location.replace("../auth/");
       return;
