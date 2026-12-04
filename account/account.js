@@ -9,7 +9,7 @@
   const client=window.supabase.createClient(config.url,config.publishableKey,{
     auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
   });
-  let user=null;
+  let user=null,currentAvatarUrl=null;
   async function load(){
     const {data,error}=await client.auth.getSession();
     if(error||!data.session){location.replace("../auth/");return;}
@@ -24,7 +24,7 @@
     $("pronouns").value=metadata.pronouns||"";
     $("location").value=metadata.location||"";
     $("website").value=metadata.website||"";
-    if(publicProfile?.avatar_url){$("avatarPreview").src=publicProfile.avatar_url;$("avatarPreview").style.display="block";}
+    if(publicProfile?.avatar_url){currentAvatarUrl=publicProfile.avatar_url;$("avatarPreview").src=publicProfile.avatar_url;$("avatarPreview").style.display="block";}
   }
   $("profileForm").addEventListener("submit",async event=>{
     event.preventDefault();
@@ -47,7 +47,7 @@
   let avatarFile=null;
   $("avatarFile").addEventListener("change",()=>{avatarFile=$("avatarFile").files?.[0]||null;if(!avatarFile)return;if(!["image/jpeg","image/png","image/webp"].includes(avatarFile.type)||avatarFile.size>8*1024*1024){avatarFile=null;$("avatarFile").value="";setStatus("avatarStatus","Choose a JPG, PNG or WEBP image no larger than 8 MB.",true);return;}const preview=URL.createObjectURL(avatarFile);$("avatarPreview").src=preview;$("avatarPreview").style.display="block";setStatus("avatarStatus","Photo selected. Save to upload.");});
   function ownedAvatarPath(url){const marker="/storage/v1/object/public/worldserva-media/";const i=String(url||"").indexOf(marker);if(i<0)return null;try{const path=decodeURIComponent(url.slice(i+marker.length));return path.startsWith(user.id+"/avatars/")?path:null;}catch(e){return null;}}
-  $("uploadAvatar").addEventListener("click",async()=>{if(!avatarFile){setStatus("avatarStatus","Choose a photo first.",true);return;}const button=$("uploadAvatar");button.disabled=true;setStatus("avatarStatus","Uploading profile photo…");const previous=$("avatarPreview").src;const ext=avatarFile.type==="image/jpeg"?"jpg":avatarFile.type==="image/png"?"png":"webp";const path=user.id+"/avatars/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;try{const {error:uploadError}=await client.storage.from("worldserva-media").upload(path,avatarFile,{cacheControl:"3600",upsert:false,contentType:avatarFile.type});if(uploadError)throw uploadError;const url=client.storage.from("worldserva-media").getPublicUrl(path).data.publicUrl;const {data,error}=await client.from("profiles").update({avatar_url:url}).eq("id",user.id).select("id").maybeSingle();if(error||!data)throw new Error(error?.message||"Your public profile record was not found.");$("avatarPreview").src=url;avatarFile=null;$("avatarFile").value="";setStatus("avatarStatus","Profile photo saved and connected to your public member profile.");const oldPath=ownedAvatarPath(previous);if(oldPath&&oldPath!==path)await client.storage.from("worldserva-media").remove([oldPath]);}catch(error){setStatus("avatarStatus",error.message||"Profile photo upload failed.",true);}finally{button.disabled=false;}});
+  $("uploadAvatar").addEventListener("click",async()=>{if(!avatarFile){setStatus("avatarStatus","Choose a photo first.",true);return;}const button=$("uploadAvatar");button.disabled=true;setStatus("avatarStatus","Uploading profile photo…");const previous=currentAvatarUrl;const ext=avatarFile.type==="image/jpeg"?"jpg":avatarFile.type==="image/png"?"png":"webp";const path=user.id+"/avatars/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;try{const {error:uploadError}=await client.storage.from("worldserva-media").upload(path,avatarFile,{cacheControl:"3600",upsert:false,contentType:avatarFile.type});if(uploadError)throw uploadError;const url=client.storage.from("worldserva-media").getPublicUrl(path).data.publicUrl;const {data,error}=await client.from("profiles").update({avatar_url:url}).eq("id",user.id).select("id").maybeSingle();if(error||!data)throw new Error(error?.message||"Your public profile record was not found.");$("avatarPreview").src=url;currentAvatarUrl=url;avatarFile=null;$("avatarFile").value="";setStatus("avatarStatus","Profile photo saved and connected to your public member profile.");const oldPath=ownedAvatarPath(previous);if(oldPath&&oldPath!==path)await client.storage.from("worldserva-media").remove([oldPath]);}catch(error){setStatus("avatarStatus",error.message||"Profile photo upload failed.",true);}finally{button.disabled=false;}});
   $("passwordForm").addEventListener("submit",async event=>{
     event.preventDefault();
     const password=$("newPassword").value,confirmation=$("confirmPassword").value;
