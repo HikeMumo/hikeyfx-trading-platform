@@ -40,7 +40,7 @@
     if (!node || node.nodeType !== 3) return;
     var el = node.parentElement, original = node.nodeValue;
     if (!el || !original || original.trim().length < 2 ||
-        el.closest('script,style,noscript,textarea,code,pre,[contenteditable="true"],#worldserva-translation-status,.ws-ai-message')) return;
+        el.closest('script,style,noscript,textarea,code,pre,[contenteditable="true"],#worldserva-translation-status,[data-worldserva-ai-response="true"]')) return;
     if (originals.has(node)) original = originals.get(node);
     if (cache[original]) { apply(node, original); return; }
     if (pendingByKey.has(original)) { pendingByKey.get(original).nodes.push(node); return; }
