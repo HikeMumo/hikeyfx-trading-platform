@@ -77,7 +77,10 @@
   // Authentication itself is sufficient to open the member workspace.
   // The workspace currently loads member data directly and handles unavailable
   // marketplace tables gracefully; a missing bootstrap RPC must not block login.
-  const bootstrapMember = async () => {\n    const { error } = await client.rpc('worldserva_bootstrap_member');\n    if (error) throw error;\n  };
+  const bootstrapMember = async () => {
+    const { error } = await client.rpc("worldserva_bootstrap_member");
+    if (error) throw error;
+  };
 
   if (!window.supabase || !config.url || !config.publishableKey ||
       config.url.includes("YOUR-PROJECT-REF") || config.publishableKey.includes("YOUR_SUPABASE")) {
