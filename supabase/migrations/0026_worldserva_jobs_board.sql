@@ -31,6 +31,7 @@ alter table public.job_posts enable row level security;
 alter table public.job_applications enable row level security;
 revoke all on public.job_posts,public.job_applications from public,anon,authenticated;
 grant select(id,company_name,title,description,location_text,work_mode,employment_type,application_url,deadline,status,created_at,updated_at) on public.job_posts to anon,authenticated;
+grant select(employer_id) on public.job_posts to authenticated;
 grant insert(employer_id,company_name,title,description,location_text,work_mode,employment_type,application_url,deadline) on public.job_posts to authenticated;
 grant update(company_name,title,description,location_text,work_mode,employment_type,application_url,deadline,updated_at) on public.job_posts to authenticated;
 grant select on public.job_applications to authenticated;
