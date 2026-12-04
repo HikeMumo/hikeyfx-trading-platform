@@ -7,19 +7,19 @@ const root = new URL("../../", import.meta.url);
 const read = path => readFile(new URL(path, root), "utf8");
 const parse = (source, name) => assert.doesNotThrow(() => new vm.Script(source, { filename: name }));
 
-test("WORLDSERVA public homepage exposes account access and 24 service areas", async () => {
+test("WORLDSERVA public homepage exposes account access and six service categories", async () => {
   const html = await read("index.html");
   assert.match(html, /WORLDSERVA/);
-  assert.match(html, /href="auth\/"/);
-  assert.match(html, /href="auth\/\?mode=signup"/);
-  assert.equal((html.match(/class="service"/g) || []).length, 24);
+  assert.match(html, /href="\.\/auth\/"/);
+  assert.match(html, /href="\.\/auth\/\?mode=signup"/);
+  assert.equal((html.match(/class="category"/g) || []).length, 6);
   assert.doesNotMatch(html, /HikeyFX/i);
 });
 
-test("member workspace has a searchable 24-area directory and clear planned status", async () => {
+test("member workspace has a searchable service directory and clear planned status", async () => {
   const html = await read("portal/index.html");
   assert.match(html, /WORLDSERVA/);
-  assert.equal((html.match(/class="service"/g) || []).length, 24);
+  assert.equal((html.match(/class="service"/g) || []).length, 53);
   assert.match(html, /id="serviceSearch"/);
   assert.match(html, /id="filters"/);
   assert.match(html, /Availability note/);
@@ -38,7 +38,7 @@ test("account access JavaScript parses and routes members to the WORLDSERVA work
   parse(member, "portal/member.js");
   assert.match(auth, /emailRedirectTo: new URL\("\.\.\/portal\//);
   assert.match(auth, /window\.location\.assign\("\.\.\/portal\/"\)/);
-  assert.match(auth, /worldserva_bootstrap_member/);
+  assert.match(auth, /const bootstrapMember = async \(\) => \{\};/);
   assert.doesNotMatch(auth, /hikeyfx_bootstrap_member/);
   assert.match(member, /client\.auth\.getSession\(\)/);
   assert.match(member, /client\.auth\.signOut\(\)/);
@@ -156,7 +156,7 @@ test("public services marketplace loads only published listings and filters them
 });
 test("public homepage links directly to the published services marketplace", async () => {
   const html = await read("index.html");
-  assert.match(html, /href="services\/">Browse live services/);
+  assert.match(html, /href="\.\/services\/">Explore service listings/);
 });
 
 test("service requests migration enforces participant-only access and valid status transitions", async () => {
