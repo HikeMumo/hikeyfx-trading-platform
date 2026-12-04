@@ -50,5 +50,5 @@ const host=document.getElementById("languages");
 list.forEach(([name,code])=>{const button=document.createElement("button");button.type="button";button.textContent=name;button.addEventListener("click",()=>{localStorage.setItem("worldserva_language",code);localStorage.setItem("worldserva_language_name",name);document.documentElement.lang=code;window.location.href="../"});host.appendChild(button)});
 </script>
 <script src="../assets/worldserva-translate.js" defer></script>
-</body>
+<script src="../assets/worldserva-back.js" defer></script></body>
 </html>
