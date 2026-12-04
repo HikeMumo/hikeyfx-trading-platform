@@ -129,10 +129,10 @@ svg text,svg tspan,pre,code,kbd,samp{
 <article class="service" data-group="knowledge" data-search="language learning conversation practice"><h3>Language learning & conversation practice</h3><p>Online language instruction, practice sessions and learning support.</p><span class="state">Planned</span></article>
 <p class="empty" id="empty">No matching service areas. Try another search.</p>
 <section class="section-head" style="margin-top:42px"><div><div class="eyebrow">Live marketplace</div><h2>Available services</h2></div><p>Only approved providers and published listings appear here.</p></section><div id="liveListings"><p class="empty" style="display:block">Published services will appear here when providers are approved.</p></div>
-<div class="note"><b>Availability note:</b> The directory is a roadmap, not a claim that these services are already operating. WORLDSERVA will activate categories only after their product features, provider checks, integrations, security and any required licences are ready.</div>
+<div class="note"><b>Availability note:</b> Every category now accepts a service enquiry. Published provider listings appear when approved providers become available. Some requests require licensed providers, external integrations or regulatory approval before fulfilment.</div>
 </section>
 </main><footer><div class="wrap">WORLDSERVA · One world. A growing universe of services.</div></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../auth/config.js"></script><script src="./member.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../auth/config.js"></script><script src="./member.js"></script><script src="./categories.js"></script>
 <script>
 (()=>{const search=document.getElementById("serviceSearch"),buttons=[...document.querySelectorAll(".filter")],items=[...document.querySelectorAll(".service")],empty=document.getElementById("empty");let group="all";function apply(){const q=search.value.trim().toLowerCase();let shown=0;items.forEach(item=>{const matchGroup=group==="all"||item.dataset.group===group;const matchText=!q||(item.dataset.search+" "+item.innerText).toLowerCase().includes(q);item.hidden=!(matchGroup&&matchText);if(!item.hidden)shown++});empty.style.display=shown?"none":"block"}buttons.forEach(button=>button.addEventListener("click",()=>{group=button.dataset.filter;buttons.forEach(b=>b.classList.toggle("active",b===button));apply()}));search.addEventListener("input",apply)})();
 </script>
