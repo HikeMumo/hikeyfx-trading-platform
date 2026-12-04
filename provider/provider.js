@@ -5,7 +5,7 @@
   const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   if(!window.supabase||!cfg.url||!cfg.publishableKey){setStatus("profileStatus","Account configuration unavailable.",true);return;}
   const db=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  let user=null,profile=null,categories=[];
+  let user=null,profile=null,categories=[],deliveryModels=[];
   const statusLabel=s=>({draft:"Draft",submitted:"Under review",approved:"Approved",rejected:"Changes requested",suspended:"Suspended",published:"Published",paused:"Paused"}[s]||s);
   async function load(){
     const {data,error}=await db.auth.getSession();
@@ -22,7 +22,9 @@
     ]);
     if(p.error){setStatus("profileStatus","Could not load provider profile: "+p.error.message,true);}else{profile=p.data;fillProfile();}
     if(c.error){setStatus("listingStatus","Could not load categories: "+c.error.message,true);}else{categories=c.data||[];$("category").innerHTML='<option value="">Choose a category</option>'+categories.map(x=>'<option value="'+x.id+'">'+escapeHtml(x.name)+'</option>').join("");}
-    if(l.error){$("listings").innerHTML='<p class="empty">Could not load listings: '+escapeHtml(l.error.message)+'</p>';}else renderListings(l.data||[]);
+    const dm=await db.from("service_delivery_models").select("category_id,model_type,enabled").eq("enabled",true);
+    if(dm.error){setStatus("listingStatus","Could not load delivery models: "+dm.error.message,true);}else{deliveryModels=dm.data||[];refreshModelOptions();}
+    if(l.error){$("listings").innerHTML='<p class="empty">Could not load listings: '+escapeHtml(l.error.message)+'</p>';}else{renderListings(l.data||[]);$("packageService").innerHTML='<option value="">Choose your package-based listing</option>'+(l.data||[]).filter(x=>x.model_type==="package").map(x=>'<option value="'+escapeHtml(x.id)+'">'+escapeHtml(x.title)+'</option>').join("");const ids=(l.data||[]).map(x=>x.id);if(ids.length){const pk=await db.from("service_packages").select("id,service_id,tier,title,description,price,currency,delivery_days,active").in("service_id",ids).order("created_at",{ascending:false});renderPackages(pk.data||[],pk.error);}}
     if(rq.error){$("requests").innerHTML='<p class="empty">Could not load customer requests: '+escapeHtml(rq.error.message)+'</p>';}else await renderRequests(rq.data||[]);
     renderBookings(bk.data||[],bk.error);renderQuotes(qt.data||[],qt.error);renderSubscriptions(sb.data||[],sb.error);
   }
@@ -41,6 +43,17 @@
   function renderSubscriptions(rows,error){
     const target=$("subscriptions");if(!target)return;if(error){target.textContent="Could not load subscription requests: "+error.message;return;}
     target.innerHTML=rows.length?rows.map(s=>'<article class="listing"><div><h3>'+escapeHtml(s.service_listings?.title||"Subscription request")+'</h3><p>'+escapeHtml(s.plan)+' · '+escapeHtml(s.status)+'</p></div></article>').join(""):'<div class="empty">No subscription requests.</div>';
+  }
+  function refreshModelOptions(){
+    const categoryId=Number($("category").value),allowed=deliveryModels.filter(x=>x.category_id===categoryId).map(x=>x.model_type);
+    const labels={self_service:"Self-service / instant",booking:"Booking",quote_milestone:"Quote / milestones",package:"Package",subscription:"Subscription"};
+    $("modelType").innerHTML=allowed.map(x=>'<option value="'+x+'">'+labels[x]+'</option>').join("");
+    if(!allowed.length)$("modelType").innerHTML='<option value="">No delivery model configured</option>';
+    $("packageService").querySelectorAll("option[data-dynamic]").forEach(x=>x.remove());
+  }
+  function renderPackages(rows,error){
+    const target=$("packages");if(!target)return;if(error){target.textContent="Could not load packages: "+error.message;return;}
+    target.innerHTML=rows.length?rows.map(p=>'<article class="listing"><div><h3>'+escapeHtml(p.title)+' · '+escapeHtml(p.tier)+'</h3><p>'+escapeHtml(p.currency)+' '+escapeHtml(p.price)+' · '+escapeHtml(p.delivery_days)+' days</p></div></article>').join(""):'<div class="empty">No packages created yet.</div>';
   }
   function fillProfile(){
     if(!profile)return;
@@ -107,11 +120,12 @@
     if(error){setStatus("profileStatus",error.message,true);$("submitProfile").disabled=false;return;}
     profile.status=data;fillProfile();setStatus("profileStatus","Your provider profile has been submitted.");
   });
-  $("priceModel").addEventListener("change",()=>{
+  $("category").addEventListener("change",refreshModelOptions);$("priceModel").addEventListener("change",()=>{
     const needs=["fixed","hourly"].includes($("priceModel").value);
     $("amountWrap").classList.toggle("hidden",!needs);$("currencyWrap").classList.toggle("hidden",!needs);
     $("amount").required=needs;$("currency").required=needs;
   });$("priceModel").dispatchEvent(new Event("change"));
+  $("packageForm").addEventListener("submit",async e=>{e.preventDefault();const button=$("savePackage");button.disabled=true;const {error}=await db.rpc("worldserva_provider_save_package",{p_service_id:$("packageService").value,p_tier:$("packageTier").value,p_title:$("packageTitle").value.trim(),p_description:$("packageDescription").value.trim(),p_price:Number($("packagePrice").value),p_currency:$("packageCurrency").value.trim().toUpperCase(),p_delivery_days:Number($("packageDays").value)});if(error){setStatus("packageStatus",error.message,true);button.disabled=false;return;}setStatus("packageStatus","Package saved.");$("packageForm").reset();await load();button.disabled=false;});
   $("listingForm").addEventListener("submit",async e=>{
     e.preventDefault();$("saveListing").disabled=true;setStatus("listingStatus","Saving draft…");
     const priceModel=$("priceModel").value,needs=["fixed","hourly"].includes(priceModel),amount=needs?Number($("amount").value):null;
