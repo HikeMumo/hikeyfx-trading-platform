@@ -8,7 +8,7 @@ document.documentElement.appendChild(canvas);var ctx=canvas.getContext("2d",{alp
 var drops=[],particles=[],rings=[],w=0,h=0,dpr=1,last=0,burstClock=0,noise=[];
 function rand(a,b){return a+Math.random()*(b-a)}
 function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);noise=Array.from({length:Math.ceil(w/12)+3},()=>rand(-1,1));drops=Array.from({length:Math.max(48,Math.min(95,Math.round(w*h/14500)))},()=>({x:rand(0,w),y:rand(-h,h),prevTip:null,speed:rand(1.1,2.1),drift:rand(-.45,.45),len:rand(8,13),width:rand(1.1,1.7),alpha:rand(.24,.38)}))}
-function surface(x,t){/* Calm, broad, low-amplitude wave motion: remove high-frequency jitter and random roughness. */return h-Math.min(12,Math.max(8,h*.012))+Math.sin(x*.006-t*.42)*.65+Math.sin(x*.0025-t*.28)*.32}
+function surface(x,t){/* Fixed waterline: keep the river's upper edge completely stationary; flow is shown only by internal current streaks and splash particles. */return h-Math.min(12,Math.max(8,h*.012))}
 function burst(x,t){var y=surface(x,t),count=Math.floor(rand(3,5));rings.push({x:x,y:y,rx:1.5,ry:.7,life:25,max:25});for(var i=0;i<count;i++){var angle=rand(-Math.PI*.82,-Math.PI*.18),v=rand(.9,1.7);particles.push({x:x+rand(-3,3),y:y-rand(0,2),vx:Math.cos(angle)*v,vy:Math.sin(angle)*rand(1.4,2.3),r:rand(.8,1.45),life:rand(18,32),max:32})}
 for(var j=0;j<rand(0,2);j++){particles.push({x:x+rand(-5,5),y:y-rand(1,3),vx:rand(-.65,.65),vy:rand(-1.4,-.7),r:rand(.55,.9),life:rand(12,20),max:20})}}
 function drawWater(t,dt){var base=h-Math.min(12,Math.max(8,h*.012));
