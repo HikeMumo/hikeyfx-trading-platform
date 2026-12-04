@@ -63,6 +63,31 @@ input:focus,textarea:focus,select:focus{border-bottom-color:#16834a!important;ou
 #wsAiMic svg{width:22px;height:22px;flex:0 0 22px}
 #wsAiLaunch{display:flex!important;align-items:center;justify-content:center;gap:6px;background:#fff!important;color:#000!important;border:1px solid #e5e5e5!important;border-radius:10px!important;box-shadow:0 2px 8px rgba(0,0,0,.10)!important;padding:8px 11px!important;font-size:10px!important;font-weight:700!important;letter-spacing:.25px!important;line-height:1.2!important;width:auto!important;min-height:0!important}#wsAiLaunch .ws-ai-launch-mark{width:14px!important;height:14px!important;flex:0 0 14px!important;color:#000!important}#wsAiLaunch span{color:#000!important;font-size:10px!important}
 #wsAiLaunch[hidden]{display:none!important}
+ 
+/* Header alignment: balanced, with clear spacing on narrow anchored layouts. */
+header .bar{gap:clamp(12px,2.2vw,24px);min-width:0}
+header .brand{flex:0 0 auto}
+header .nav{flex:1;justify-content:center;gap:clamp(14px,2.1vw,27px);min-width:0}
+header .actions{flex:0 0 auto;gap:10px}
+header .actions .btn{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-height:40px;padding:0 16px!important;border-radius:999px!important;font-size:11px!important;line-height:1.2!important}
+header .actions .btn.green{color:#fff!important;background:#16834a!important;border:1px solid #16834a!important}
+header .actions .btn.light{color:#000!important;background:#fff!important;border:1px solid #ddd!important}
+@media(max-width:680px){
+ header .bar{display:grid;grid-template-columns:minmax(38px,1fr) auto minmax(38px,1fr);align-items:center;column-gap:10px}
+ header .menu-toggle{grid-column:1;justify-self:start;padding:6px 0!important;white-space:nowrap;font-size:11px!important;letter-spacing:.5px!important}
+ header .brand{grid-column:2;justify-self:center;gap:7px;font-size:15px;letter-spacing:-.35px}
+ header .brand-globe{width:27px;height:27px;flex:0 0 27px}
+ header .actions{grid-column:3;justify-self:end;gap:0}
+ header .actions .btn.green{min-height:36px;padding:0 11px!important;font-size:10px!important;letter-spacing:.25px!important}
+ header .actions .btn.light{display:none}
+ header .nav{display:none}
+}
+@media(max-width:360px){
+ header .bar{column-gap:6px}
+ header .brand{font-size:13px;gap:5px}
+ header .brand-globe{width:24px;height:24px;flex-basis:24px}
+ header .actions .btn.green{padding:0 8px!important;font-size:9px!important}
+}
 </style>
 </head>
 <body>
