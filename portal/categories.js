@@ -16,7 +16,7 @@
    const name=heading.textContent.trim();let category=byName.get(name.toLowerCase());
    const slug=aliases[name];if(!category&&slug)category=(cats||[]).find(c=>c.slug===slug);
    if(!category)return;
-   const target=special[name]||("../services/?category="+encodeURIComponent(category.slug));
+   const target=special[name]||("../service-market/?category="+encodeURIComponent(category.slug));
    heading.innerHTML='<a href="'+target+'">'+esc(name)+'</a>';
    const state=card.querySelector(".state");
    if(state){
