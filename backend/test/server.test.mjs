@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createApp } from "../src/server.mjs";
 import { DemoTradingEngine } from "../src/engine.mjs";
+import { createWorldservaTranslationHandler } from "../src/worldserva-translation.mjs";
 
 test("HTTP API exposes demo account and accepts validated demo orders", async t => {
   const server = createApp(undefined, undefined, async () => ({ id: "test-user" }));
@@ -404,4 +405,66 @@ test("execution API reports fail-closed status and refuses live orders when gate
   const order = await orderResponse.json();
   assert.equal(order.ok, false);
   assert.match(order.error, /Live execution is disabled/);
+});
+
+
+test("WORLDSERVA translation proxy sends text to Azure and maps target language codes", async () => {
+  let requestUrl;
+  let requestOptions;
+  const handler = createWorldservaTranslationHandler({
+    apiKey: "test-secret",
+    region: "eastus",
+    fetchImpl: async (url, options) => {
+      requestUrl = new URL(url);
+      requestOptions = options;
+      return new Response(JSON.stringify([{ translations: [{ text: "Habari" }] }]), {
+        status: 200, headers: { "content-type": "application/json" }
+      });
+    }
+  });
+  let result;
+  const sent = await handler(
+    { method: "POST", url: "/api/v1/worldserva/translate" },
+    {},
+    async () => ({ q: "Hello", target: "sw" }),
+    (_res, status, payload) => { result = { status, payload }; }
+  );
+  assert.equal(sent, undefined);
+  assert.equal(requestUrl.origin, "https://api.cognitive.microsofttranslator.com");
+  assert.equal(requestUrl.pathname, "/translate");
+  assert.equal(requestUrl.searchParams.get("to"), "sw");
+  assert.equal(requestOptions.headers["Ocp-Apim-Subscription-Key"], "test-secret");
+  assert.equal(JSON.parse(requestOptions.body)[0].Text, "Hello");
+  assert.deepEqual(result, { status: 200, payload: { ok: true, translatedText: "Habari" } });
+});
+
+test("WORLDSERVA translation proxy maps Chinese and Filipino aliases", async () => {
+  const targets = [];
+  const handler = createWorldservaTranslationHandler({
+    apiKey: "test-secret", region: "eastus",
+    fetchImpl: async url => {
+      targets.push(new URL(url).searchParams.get("to"));
+      return new Response(JSON.stringify([{ translations: [{ text: "translated" }] }]), { status: 200 });
+    }
+  });
+  for (const target of ["zh", "zt", "tl", "no"]) {
+    await handler(
+      { method: "POST", url: "/api/v1/worldserva/translate" }, {},
+      async () => ({ q: "Hello", target }),
+      () => {}
+    );
+  }
+  assert.deepEqual(targets, ["zh-Hans", "zh-Hant", "fil", "nb"]);
+});
+
+test("WORLDSERVA translation proxy refuses requests until its Azure credentials are configured", async () => {
+  let result;
+  const handler = createWorldservaTranslationHandler({ apiKey: "", region: "" });
+  await handler(
+    { method: "POST", url: "/api/v1/worldserva/translate" }, {},
+    async () => ({ q: "Hello", target: "sw" }),
+    (_res, status, payload) => { result = { status, payload }; }
+  );
+  assert.equal(result.status, 503);
+  assert.equal(result.payload.ok, false);
 });
