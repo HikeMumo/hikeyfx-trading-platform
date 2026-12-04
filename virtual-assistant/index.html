@@ -58,4 +58,4 @@ document.querySelector('[data-copy="welcome"]').onclick=async()=>{try{await navi
 ['enabled','language','voiceOn','length','tone','reminders'].forEach(id=>document.getElementById(id).addEventListener('change',savePrefs));
 loadPrefs();try{archive=JSON.parse(localStorage.getItem(STORE)||'[]')}catch(e){archive=[]}renderHistory();
 </script>
-</body></html>
+<script src="../assets/worldserva-back.js" defer></script></body></html>
