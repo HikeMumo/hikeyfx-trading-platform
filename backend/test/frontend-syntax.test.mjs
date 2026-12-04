@@ -203,9 +203,9 @@ test("service requests migration enforces participant-only access and valid stat
   assert.match(sql, /insert into public\.audit_events/);
   assert.doesNotMatch(sql, /create table public\.(?:payments|wallets|payouts|escrow)/i);
 });
-test("public marketplace request form calls authenticated service-request RPC", async () => {
-  const js = await read("services/services.js");
-  parse(js, "services/services.js");
+test("live provider marketplace request form calls authenticated service-request RPC", async () => {
+  const js = await read("service-market/service-market.js");
+  parse(js, "service-market/service-market.js");
   assert.match(js, /worldserva_create_service_request/);
   assert.match(js, /Sign in to request this service/);
 });
