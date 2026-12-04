@@ -11,7 +11,15 @@
  function renderJobs(){
   const q=$("search").value.trim().toLowerCase(),rows=allJobs.filter(x=>[x.company_name,x.title,x.description,x.location_text,x.work_mode,x.employment_type].join(" ").toLowerCase().includes(q));
   $("jobs").innerHTML=rows.length?rows.map(x=>'<article class="job"><h3>'+esc(x.title)+'</h3><div class="meta">'+esc(x.company_name)+' · '+esc(x.location_text)+' · '+esc(x.work_mode)+' · '+esc(x.employment_type.replace("_"," "))+(x.deadline?' · Deadline '+esc(x.deadline):'')+'</div><p>'+esc(x.description)+'</p>'+(x.application_url?'<p><a href="'+esc(x.application_url)+'" target="_blank" rel="noopener noreferrer">Employer application page</a></p>':'')+(user&&!myJobIds.has(x.id)?'<form class="apply" data-id="'+x.id+'"><label>Application message</label><textarea name="cover" minlength="20" maxlength="3000" required placeholder="Explain your relevant experience and interest (20–3000 characters)"></textarea><label>CV or portfolio link (optional, HTTPS)</label><input name="cv" type="url" placeholder="https://…"><button class="btn" type="submit">Apply for this job</button><span class="status"></span></form>':!user?'<p><a href="../auth/">Sign in to apply</a></p>':'')+'</article>').join(""):'<p class="empty">No published jobs match your search yet.</p>';
-  $("jobs").querySelectorAll(".apply").forEach(form=>form.addEventListener("submit",async e=>{e.preventDefault();const b=form.querySelector("button"),s=form.querySelector(".status");b.disabled=true;s.textContent="Sending application…";const cv=form.elements.cv.value.trim()||null;const {error}=await db.rpc("worldserva_apply_job",{p_job_id:form.dataset.id,p_cover_message:form.elements.cover.value.trim(),p_cv_url:cv});if(error){s.textContent=error.message;b.disabled=false;return;}s.textContent="Application submitted privately to the employer.";form.reset();await loadMyJobs();}));
+  $("jobs").querySelectorAll(".apply").forEach(form=>form.addEventListener("submit",async e=>{e.preventDefault();const b=form.querySelector("button"),s=form.querySelector(".status");b.disabled=true;s.textContent="Sending application…";const cv=form.elements.cv.value.trim()||null;const {error}=await db.rpc("worldserva_apply_job",{p_job_id:form.dataset.id,p_cover_message:form.elements.cover.value.trim(),p_cv_url:cv});if(error){s.textContent=error.message;b.disabled=false;return;}s.textContent="Application submitted privately to the employer.";form.reset();await loadMyJobs();await loadMyApplications();}));
+ }
+ async function loadMyApplications(){
+  const target=$("myApplications");if(!user){target.innerHTML='<a href="../auth/">Sign in to track your applications.</a>';return;}
+  const {data,error}=await db.from("job_applications").select("id,status,cover_message,cv_url,created_at,job_posts(title,company_name,location_text,employer_id)").eq("applicant_id",user.id).order("created_at",{ascending:false}).limit(100);
+  if(error){target.textContent="Could not load your applications: "+error.message;return;}
+  const rows=data||[];if(!rows.length){target.textContent="You have not applied to any vacancies yet.";return;}
+  const labels={received:"Received",reviewing:"Reviewing",shortlisted:"Shortlisted",declined:"Declined"};
+  target.innerHTML=rows.map(a=>{const job=Array.isArray(a.job_posts)?(a.job_posts[0]||{}):(a.job_posts||{});return '<article class="job"><h3>'+esc(job.title||"Job vacancy")+'</h3><p class="meta">'+esc(job.company_name||"Employer")+' · '+esc(job.location_text||"Location not listed")+' · '+esc(labels[a.status]||a.status)+'</p><p>'+esc(a.cover_message)+'</p><p class="meta">Applied '+esc(new Date(a.created_at).toLocaleString())+'</p>'+(a.cv_url?'<a href="'+esc(a.cv_url)+'" target="_blank" rel="noopener noreferrer">Open your CV / portfolio</a>':'')+(job.employer_id?'<p><a href="../inbox/?user='+encodeURIComponent(job.employer_id)+'">Message employer</a></p>':'')+'</article>';}).join("");
  }
  async function loadMyJobs(){
   if(!user){$("myJobs").innerHTML='<a href="../auth/">Sign in to manage vacancies.</a>';return;}
@@ -34,5 +42,5 @@
   if(submitError){say("Vacancy saved as a draft but submission failed: "+submitError.message,true);await loadMyJobs();return;}
   e.target.reset();say("Vacancy submitted for operations review. It will appear publicly after approval.");await loadMyJobs();
  });
- (async()=>{const {data}=await db.auth.getSession();user=data.session?.user||null;await loadJobs();await loadMyJobs();})();
+ (async()=>{const {data}=await db.auth.getSession();user=data.session?.user||null;await loadJobs();await loadMyJobs();await loadMyApplications();})();
 })();
