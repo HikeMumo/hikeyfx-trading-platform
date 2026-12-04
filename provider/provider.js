@@ -11,16 +11,36 @@
     const {data,error}=await db.auth.getSession();
     if(error||!data.session){location.replace("../auth/");return;}
     user=data.session.user;
-    const [p,c,l,rq]=await Promise.all([
+    const [p,c,l,rq,bk,qt,sb]=await Promise.all([
       db.from("provider_profiles").select("*").eq("user_id",user.id).maybeSingle(),
       db.from("service_categories").select("id,name,slug").eq("is_active",true).order("sort_order"),
       db.from("service_listings").select("id,title,description,status,price_model,price_amount,currency,created_at").eq("provider_user_id",user.id).order("created_at",{ascending:false}),
-      db.from("service_requests").select("id,request_message,status,created_at,service_listings(title)").eq("provider_user_id",user.id).order("created_at",{ascending:false})
+      db.from("service_requests").select("id,request_message,status,created_at,service_listings(title)").eq("provider_user_id",user.id).order("created_at",{ascending:false}),
+      db.from("service_bookings").select("id,slot_start,slot_end,timezone,status,service_listings(title)").eq("provider_id",user.id).order("slot_start",{ascending:true}),
+      db.from("service_quotes").select("id,brief,status,amount,currency,delivery_days,created_at,service_listings(title)").eq("provider_id",user.id).order("created_at",{ascending:false}),
+      db.from("service_subscriptions").select("id,plan,status,created_at,service_listings(title)").eq("provider_id",user.id).order("created_at",{ascending:false})
     ]);
     if(p.error){setStatus("profileStatus","Could not load provider profile: "+p.error.message,true);}else{profile=p.data;fillProfile();}
     if(c.error){setStatus("listingStatus","Could not load categories: "+c.error.message,true);}else{categories=c.data||[];$("category").innerHTML='<option value="">Choose a category</option>'+categories.map(x=>'<option value="'+x.id+'">'+escapeHtml(x.name)+'</option>').join("");}
     if(l.error){$("listings").innerHTML='<p class="empty">Could not load listings: '+escapeHtml(l.error.message)+'</p>';}else renderListings(l.data||[]);
     if(rq.error){$("requests").innerHTML='<p class="empty">Could not load customer requests: '+escapeHtml(rq.error.message)+'</p>';}else await renderRequests(rq.data||[]);
+    renderBookings(bk.data||[],bk.error);renderQuotes(qt.data||[],qt.error);renderSubscriptions(sb.data||[],sb.error);
+  }
+  function renderBookings(rows,error){
+    const target=$("bookings");if(!target)return;if(error){target.textContent="Could not load bookings: "+error.message;return;}
+    if(!rows.length){target.innerHTML='<div class="empty">No booking requests.</div>';return;}
+    target.innerHTML=rows.map(b=>'<article class="listing"><div><h3>'+escapeHtml(b.service_listings?.title||"Service booking")+'</h3><p>'+escapeHtml(new Date(b.slot_start).toLocaleString())+' – '+escapeHtml(new Date(b.slot_end).toLocaleTimeString())+' · '+escapeHtml(b.timezone)+'</p><p>Status: '+escapeHtml(b.status)+'</p></div><div class="actions">'+(b.status==="requested"?'<button class="btn booking-action" data-id="'+escapeHtml(b.id)+'" data-action="confirm">Confirm</button><button class="btn secondary booking-action" data-id="'+escapeHtml(b.id)+'" data-action="decline">Decline</button>':b.status==="confirmed"?'<button class="btn booking-action" data-id="'+escapeHtml(b.id)+'" data-action="complete">Complete</button>':'')+'</div></article>').join("");
+    target.querySelectorAll(".booking-action").forEach(btn=>btn.addEventListener("click",async()=>{btn.disabled=true;let link=null;if(btn.dataset.action==="confirm"){link=prompt("Meeting link (optional, HTTPS only):")||null;}const {error}=await db.rpc("worldserva_provider_update_booking",{p_booking_id:btn.dataset.id,p_action:btn.dataset.action,p_meeting_url:link});if(error){setStatus("listingStatus",error.message,true);btn.disabled=false;return;}setStatus("listingStatus","Booking updated.");await load();}));
+  }
+  function renderQuotes(rows,error){
+    const target=$("quotes");if(!target)return;if(error){target.textContent="Could not load quote requests: "+error.message;return;}
+    if(!rows.length){target.innerHTML='<div class="empty">No quote requests.</div>';return;}
+    target.innerHTML=rows.map(q=>'<article class="listing" style="display:block"><h3>'+escapeHtml(q.service_listings?.title||"Quote request")+' · '+escapeHtml(q.status)+'</h3><p>'+escapeHtml(q.brief)+'</p>'+(q.status==="submitted"?'<form class="quote-form" data-id="'+escapeHtml(q.id)+'"><div class="grid"><div class="field"><label>Quote amount</label><input name="amount" type="number" min="0" step="0.01" required></div><div class="field"><label>Currency</label><input name="currency" value="KES" maxlength="3" required></div><div class="field"><label>Delivery days</label><input name="days" type="number" min="0" max="365" value="7" required></div></div><button class="btn" type="submit">Send quote</button></form>':'<p>Quote: '+escapeHtml(q.currency||"")+' '+escapeHtml(q.amount??"Not set")+' · '+escapeHtml(q.delivery_days??"")+' days</p>')+'</article>').join("");
+    target.querySelectorAll(".quote-form").forEach(form=>form.addEventListener("submit",async e=>{e.preventDefault();const button=form.querySelector("button");button.disabled=true;const {error}=await db.rpc("worldserva_provider_send_quote",{p_quote_id:form.dataset.id,p_amount:Number(form.elements.amount.value),p_currency:form.elements.currency.value.trim().toUpperCase(),p_delivery_days:Number(form.elements.days.value)});if(error){setStatus("listingStatus",error.message,true);button.disabled=false;return;}setStatus("Quote sent.");await load();}));
+  }
+  function renderSubscriptions(rows,error){
+    const target=$("subscriptions");if(!target)return;if(error){target.textContent="Could not load subscription requests: "+error.message;return;}
+    target.innerHTML=rows.length?rows.map(s=>'<article class="listing"><div><h3>'+escapeHtml(s.service_listings?.title||"Subscription request")+'</h3><p>'+escapeHtml(s.plan)+' · '+escapeHtml(s.status)+'</p></div></article>').join(""):'<div class="empty">No subscription requests.</div>';
   }
   function fillProfile(){
     if(!profile)return;
@@ -98,7 +118,7 @@
     if(needs&&(!Number.isFinite(amount)||amount<0||!$("currency").value.trim())){setStatus("listingStatus","Enter a valid amount and currency.",true);$("saveListing").disabled=false;return;}
     const country=$("listingCountry").value.trim().toUpperCase();
     if(!/^[A-Z]{2}$/.test(country)){setStatus("listingStatus","Enter a valid 2-letter country code.",true);$("saveListing").disabled=false;return;}
-    const row={provider_user_id:user.id,category_id:Number($("category").value),title:$("title").value.trim(),description:$("description").value.trim(),service_region:$("region").value.trim(),country_code:country,city:$("listingCity").value.trim()||null,price_model:priceModel,price_amount:amount,currency:needs?$("currency").value.trim().toUpperCase():null};
+    const row={provider_user_id:user.id,category_id:Number($("category").value),model_type:$("modelType").value,delivery_days:Number($("deliveryDays").value)||null,title:$("title").value.trim(),description:$("description").value.trim(),service_region:$("region").value.trim(),country_code:country,city:$("listingCity").value.trim()||null,price_model:priceModel,price_amount:amount,currency:needs?$("currency").value.trim().toUpperCase():null};
     const {error}=await db.from("service_listings").insert(row);
     if(error)setStatus("listingStatus",error.message,true);else{$("listingForm").reset();$("listingCountry").value="KE";$("region").value="Online";$("priceModel").dispatchEvent(new Event("change"));setStatus("listingStatus","Draft saved. It is private until submitted and approved.");await load();}
     $("saveListing").disabled=false;
