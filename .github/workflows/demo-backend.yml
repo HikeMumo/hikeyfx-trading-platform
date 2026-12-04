@@ -63,6 +63,15 @@ jobs:
           node --check provider/provider.js
           node --check admin/admin.js
           node --check assets/worldserva-translate.js
+          node --check assets/worldserva-back.js
+          node --check assets/worldserva-ai-config.js
+          node --check portal/categories.js
+          node --check community/community.js
+          node --check jobs/jobs.js
+          node --check marketplace/marketplace.js
+          node --check help-desk/support.js
+          node --check requests/requests.js
+          node --check service-market/service-market.js
           node --check backend/src/server.mjs
           node --check backend/src/execution-gateway.mjs
           node --check backend/src/supabase.mjs
