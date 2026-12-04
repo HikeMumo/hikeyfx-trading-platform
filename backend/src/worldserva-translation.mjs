@@ -1,6 +1,8 @@
 const MAX_TEXT_CHARS = 5000;
 const AZURE_CODE_ALIASES = Object.freeze({
   "zh-CN": "zh-Hans",
+  "zh": "zh-Hans",
+  "zt": "zh-Hant",
   "zh-TW": "zh-Hant",
   "tl": "fil",
   "no": "nb",
