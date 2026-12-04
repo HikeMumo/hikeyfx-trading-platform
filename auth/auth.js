@@ -132,7 +132,7 @@
     setStatus("Sending password reset instructions…");
     try {
       const { error } = await client.auth.resetPasswordForEmail(email, {
-        redirectTo: new URL("./", window.location.href).href
+        redirectTo: "https://worldwide-serva.onrender.com/auth/"
       });
       if (error) throw error;
       setStatus("If an account exists for this email, password reset instructions have been sent.", "success");
@@ -201,7 +201,7 @@
           password,
           options: {
             data: { display_name: displayName },
-            emailRedirectTo: new URL("../portal/", window.location.href).href
+            emailRedirectTo: "https://worldwide-serva.onrender.com/portal/"
           }
         });
         if (error) throw error;
