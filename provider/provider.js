@@ -11,14 +11,15 @@
     const {data,error}=await db.auth.getSession();
     if(error||!data.session){location.replace("../auth/");return;}
     user=data.session.user;
-    const [p,c,l,rq,bk,qt,sb]=await Promise.all([
+    const [p,c,l,rq,bk,qt,sb,av]=await Promise.all([
       db.from("provider_profiles").select("*").eq("user_id",user.id).maybeSingle(),
       db.from("service_categories").select("id,name,slug").eq("is_active",true).order("sort_order"),
       db.from("service_listings").select("id,title,description,status,price_model,price_amount,currency,model_type,delivery_days,created_at").eq("provider_user_id",user.id).order("created_at",{ascending:false}),
       db.from("service_requests").select("id,request_message,status,created_at,service_listings(title)").eq("provider_user_id",user.id).order("created_at",{ascending:false}),
       db.from("service_bookings").select("id,slot_start,slot_end,timezone,status,service_listings(title)").eq("provider_id",user.id).order("slot_start",{ascending:true}),
       db.from("service_quotes").select("id,brief,status,amount,currency,delivery_days,created_at,service_listings(title)").eq("provider_id",user.id).order("created_at",{ascending:false}),
-      db.from("service_subscriptions").select("id,plan,status,created_at,service_listings(title)").eq("provider_id",user.id).order("created_at",{ascending:false})
+      db.from("service_subscriptions").select("id,plan,status,created_at,service_listings(title)").eq("provider_id",user.id).order("created_at",{ascending:false}),
+      db.from("provider_availability").select("id,day_of_week,start_time,end_time,timezone,active").eq("provider_id",user.id).order("day_of_week")
     ]);
     if(p.error){setStatus("profileStatus","Could not load provider profile: "+p.error.message,true);}else{profile=p.data;fillProfile();}
     if(c.error){setStatus("listingStatus","Could not load categories: "+c.error.message,true);}else{categories=c.data||[];$("category").innerHTML='<option value="">Choose a category</option>'+categories.map(x=>'<option value="'+x.id+'">'+escapeHtml(x.name)+'</option>').join("");}
@@ -26,7 +27,13 @@
     if(dm.error){setStatus("listingStatus","Could not load delivery models: "+dm.error.message,true);}else{deliveryModels=dm.data||[];refreshModelOptions();}
     if(l.error){$("listings").innerHTML='<p class="empty">Could not load listings: '+escapeHtml(l.error.message)+'</p>';}else{renderListings(l.data||[]);$("packageService").innerHTML='<option value="">Choose your package-based listing</option>'+(l.data||[]).filter(x=>x.model_type==="package").map(x=>'<option value="'+escapeHtml(x.id)+'">'+escapeHtml(x.title)+'</option>').join("");const ids=(l.data||[]).map(x=>x.id);if(ids.length){const pk=await db.from("service_packages").select("id,service_id,tier,title,description,price,currency,delivery_days,active").in("service_id",ids).order("created_at",{ascending:false});renderPackages(pk.data||[],pk.error);}}
     if(rq.error){$("requests").innerHTML='<p class="empty">Could not load customer requests: '+escapeHtml(rq.error.message)+'</p>';}else await renderRequests(rq.data||[]);
-    renderBookings(bk.data||[],bk.error);renderQuotes(qt.data||[],qt.error);renderSubscriptions(sb.data||[],sb.error);
+    renderBookings(bk.data||[],bk.error);renderQuotes(qt.data||[],qt.error);renderSubscriptions(sb.data||[],sb.error);renderAvailability(av.data||[],av.error);
+  }
+  function renderAvailability(rows,error){
+    const target=$("availabilityList");if(!target)return;if(error){target.textContent="Could not load availability: "+error.message;return;}
+    const days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    target.innerHTML=rows.length?rows.map(a=>'<article class="listing"><div><b>'+days[a.day_of_week]+'</b><p>'+escapeHtml(a.start_time.slice(0,5))+' – '+escapeHtml(a.end_time.slice(0,5))+' · '+escapeHtml(a.timezone)+'</p></div><button class="btn secondary remove-availability" data-id="'+escapeHtml(a.id)+'">Remove</button></article>').join(""):'<div class="empty">Add the hours when customers can book you.</div>';
+    target.querySelectorAll(".remove-availability").forEach(b=>b.addEventListener("click",async()=>{b.disabled=true;const {error}=await db.from("provider_availability").delete().eq("id",b.dataset.id).eq("provider_id",user.id);if(error){setStatus("availabilityStatus",error.message,true);b.disabled=false;return;}await load();}));
   }
   function renderBookings(rows,error){
     const target=$("bookings");if(!target)return;if(error){target.textContent="Could not load bookings: "+error.message;return;}
@@ -125,6 +132,7 @@
     $("amountWrap").classList.toggle("hidden",!needs);$("currencyWrap").classList.toggle("hidden",!needs);
     $("amount").required=needs;$("currency").required=needs;
   });$("priceModel").dispatchEvent(new Event("change"));
+  $("availabilityForm").addEventListener("submit",async e=>{e.preventDefault();const button=$("saveAvailability");button.disabled=true;const {error}=await db.from("provider_availability").insert({provider_id:user.id,day_of_week:Number($("availabilityDay").value),start_time:$("availabilityStart").value,end_time:$("availabilityEnd").value,timezone:$("availabilityTimezone").value.trim(),active:true});if(error){setStatus("availabilityStatus",error.message,true);button.disabled=false;return;}setStatus("availabilityStatus","Availability saved.");$("availabilityForm").reset();$("availabilityTimezone").value="Africa/Nairobi";await load();button.disabled=false;});
   $("packageForm").addEventListener("submit",async e=>{e.preventDefault();const button=$("savePackage");button.disabled=true;const {error}=await db.rpc("worldserva_provider_save_package",{p_service_id:$("packageService").value,p_tier:$("packageTier").value,p_title:$("packageTitle").value.trim(),p_description:$("packageDescription").value.trim(),p_price:Number($("packagePrice").value),p_currency:$("packageCurrency").value.trim().toUpperCase(),p_delivery_days:Number($("packageDays").value)});if(error){setStatus("packageStatus",error.message,true);button.disabled=false;return;}setStatus("packageStatus","Package saved.");$("packageForm").reset();await load();button.disabled=false;});
   $("listingForm").addEventListener("submit",async e=>{
     e.preventDefault();$("saveListing").disabled=true;setStatus("listingStatus","Saving draft…");
