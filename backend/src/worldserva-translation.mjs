@@ -6,8 +6,11 @@ const AZURE_CODE_ALIASES = Object.freeze({
   "zh-TW": "zh-Hant",
   "tl": "fil",
   "no": "nb",
-  "sr": "sr-Latn"
+  "sr": "sr-Latn",
+  "mn": "mn-Cyrl"
 });
+
+const MYMEMORY_FALLBACK_CODES = new Set(["be", "jv", "lb", "tg"]);
 
 export function createWorldservaTranslationHandler({
   apiKey = process.env.AZURE_TRANSLATOR_KEY,
@@ -20,12 +23,6 @@ export function createWorldservaTranslationHandler({
     if (url.pathname !== "/api/v1/worldserva/translate") return false;
     if (req.method !== "POST") return send(res, 405, { ok: false, error: "Method not allowed." });
 
-    const safeKey = String(apiKey || "").trim();
-    const safeRegion = String(region || "").trim();
-    if (!safeKey || !safeRegion) {
-      return send(res, 503, { ok: false, error: "The translation service is not configured yet." });
-    }
-
     try {
       const body = await readJson(req, 12_000);
       const sourceText = typeof body.q === "string" ? body.q : "";
@@ -35,6 +32,29 @@ export function createWorldservaTranslationHandler({
       }
       if (!/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/.test(targetInput)) {
         return send(res, 400, { ok: false, error: "A valid target language code is required." });
+      }
+
+      if (MYMEMORY_FALLBACK_CODES.has(targetInput)) {
+        const memoryUrl = new URL("/get", "https://api.mymemory.translated.net");
+        memoryUrl.searchParams.set("q", sourceText);
+        memoryUrl.searchParams.set("langpair", "en|" + targetInput);
+        const memoryResponse = await fetchImpl(memoryUrl, {
+          headers: { Accept: "application/json" },
+          signal: AbortSignal.timeout(10_000)
+        });
+        const memoryPayload = await memoryResponse.json().catch(() => null);
+        const memoryText = memoryPayload?.responseData?.translatedText;
+        if (!memoryResponse.ok || memoryPayload?.responseStatus !== 200 || memoryPayload?.quotaFinished === true ||
+            typeof memoryText !== "string" || !memoryText.trim() || memoryText.trim() === sourceText.trim()) {
+          return send(res, 503, { ok: false, error: "This language's backup translation service is unavailable or has reached its daily free limit." });
+        }
+        return send(res, 200, { ok: true, translatedText: memoryText.trim() });
+      }
+
+      const safeKey = String(apiKey || "").trim();
+      const safeRegion = String(region || "").trim();
+      if (!safeKey || !safeRegion) {
+        return send(res, 503, { ok: false, error: "The main translation service is not configured yet." });
       }
 
       const target = AZURE_CODE_ALIASES[targetInput] || targetInput;
