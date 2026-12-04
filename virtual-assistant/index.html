@@ -12,7 +12,7 @@
 <header><div class="shell head"><a class="brand" href="../"><span class="globe">◎</span> WORLDSERVA</a><nav class="headlinks"><a href="../community/">Community</a><a href="../help-desk/">Help Desk</a><a href="../">Home</a></nav></div></header>
 <main class="shell">
 <div class="back-row" style="margin:0 0 18px"><button type="button" id="backButton" aria-label="Go back" style="border-radius:8px;padding:8px 14px">← Back</button></div>
-<section class="intro"><div class="eyebrow">Virtual Assistant</div><h1>How can I help you today?</h1><p>Ask a question. Get help with learning or using WORLDSERVA.</p>
+<section class="intro"><div class="eyebrow">Virtual Assistant</div><h1>How can I help you today?</h1><p>Ask a question or get help with your studies.</p>
 <div class="suggestions"><button data-prompt="Find a class for me">Find a class</button><button data-prompt="Explain this concept">Explain</button><button data-prompt="Summarize my study material">Summarize</button></div></section>
 <section class="chat" aria-label="Assistant chat">
 <div class="chat-top"><div><strong>Assistant</strong><div class="status">Ready to assist</div></div><div><button id="newChat">＋ New chat</button></div></div>
@@ -27,9 +27,9 @@
 <div class="setting"><label for="voiceOn">Read replies aloud</label><select id="voiceOn"><option value="off">Off</option><option value="on">On</option></select></div>
 <div class="setting"><label for="length">Reply length</label><select id="length"><option>Concise</option><option>Detailed</option></select></div>
 <div class="setting"><label for="tone">Assistant tone</label><select id="tone"><option>Friendly</option><option>Formal</option><option>Concise</option></select></div>
-<div class="setting"><label for="reminders">Study reminders</label><select id="reminders"><option>Off</option><option>On</option></select></div>
-</div><div class="tools"><button id="clear">Clear conversation</button><button id="deleteData">Delete assistant data</button><a href="../help-desk/">Privacy notice & support ↗</a></div><p class="note">Preferences are saved locally in this browser. Reminder notifications and account-wide privacy/data controls need backend integration. Avoid entering sensitive personal information.</p></section>
-<section class="section"><h2>Need more help?</h2><p class="note">Visit the <a href="../help-desk/">Help Desk</a> to contact support. AI replies can make mistakes, so check important information.</p></section>
+
+</div><div class="tools"><button id="clear">Clear conversation</button><button id="deleteData">Delete assistant data</button><a href="../help-desk/">Privacy notice & support ↗</a></div><p class="note">Your preferences and saved chats stay on this device.</p></section>
+
 </main>
 <script src="../assets/worldserva-ai-config.js"></script><script>
 const messages=document.getElementById('messages'),input=document.getElementById('prompt');
@@ -40,7 +40,7 @@ function addBubble(text,who='user',save=true){const b=document.createElement('di
 function syncThread(){try{localStorage.setItem(STORE,JSON.stringify(archive.slice(-20)))}catch(e){}}
 function saveThread(){if(thread.length<2)return;archive.unshift({title:(thread.find(x=>x.who==='user')?.text||'Conversation').slice(0,54),date:new Date().toLocaleString(),items:thread.slice()});archive=archive.slice(0,20);syncThread();renderHistory()}
 function renderHistory(){const el=document.getElementById('history');el.replaceChildren();if(!archive.length){const note=document.createElement('span');note.className='note';note.textContent='Your saved conversations will appear here.';el.appendChild(note);return}archive.forEach((item,i)=>{const b=document.createElement('button');b.type='button';b.textContent=item.title+' · '+item.date;b.title='Open saved conversation';b.onclick=()=>{messages.replaceChildren();thread=item.items.slice();thread.forEach(x=>addBubble(x.text,x.who,false));messages.scrollTop=messages.scrollHeight};el.appendChild(b)})}
-function savePrefs(){const p={};['enabled','language','voiceOn','length','tone','reminders'].forEach(id=>p[id]=document.getElementById(id).value);try{localStorage.setItem(PREFS,JSON.stringify(p))}catch(e){}}
+function savePrefs(){const p={};['enabled','language','voiceOn','length','tone'].forEach(id=>p[id]=document.getElementById(id).value);try{localStorage.setItem(PREFS,JSON.stringify(p))}catch(e){}}
 function loadPrefs(){try{const p=JSON.parse(localStorage.getItem(PREFS)||'{}');Object.entries(p).forEach(([id,v])=>{const el=document.getElementById(id);if(el&&[...el.options].some(o=>o.value===v))el.value=v})}catch(e){}}
 function speak(text){if(document.getElementById('voiceOn').value!=='on'||!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);const lang=document.getElementById('language').value;u.lang=lang==='Kiswahili'?'sw-KE':lang==='French'?'fr-FR':lang==='Arabic'?'ar-SA':lang==='Spanish'?'es-ES':'en-US';window.speechSynthesis.speak(u)}
 function addFeedback(b){const f=document.createElement('div');f.className='feedback';[['👍 Helpful','Thanks for your feedback.'],['👎 Not helpful','Feedback noted.'],['Copy','Copied']].forEach(([label,msg],i)=>{const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.onclick=async()=>{if(i===2){try{await navigator.clipboard.writeText(b.textContent);btn.textContent='Copied'}catch(e){btn.textContent='Select text to copy'}}else{btn.textContent=i===0?'👍 Thank you':'👎 Noted'}};f.appendChild(btn)});b.appendChild(f)}
