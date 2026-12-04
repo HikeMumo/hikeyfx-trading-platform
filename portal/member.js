@@ -69,6 +69,11 @@
       return;
     }
     const user = data.session.user;
+    if (!(user.email_confirmed_at || user.confirmed_at)) {
+      await client.auth.signOut();
+      window.location.replace("../auth/?error=email_not_confirmed");
+      return;
+    }
     // Account confirmation may send members directly here before the auth page's
     // bootstrap callback has run. Ensure the member profile exists in this path too.
     const { error: bootstrapError } = await client.rpc("worldserva_bootstrap_member");
