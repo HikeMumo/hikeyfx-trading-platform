@@ -87,7 +87,7 @@ body:has(.member-feed-frame)>main.member-feed-home{display:block!important;width
 (()=>{const search=document.getElementById("serviceSearch"),buttons=[...document.querySelectorAll(".filter")],items=[...document.querySelectorAll(".service")],empty=document.getElementById("empty");let group="all";function apply(){const q=search.value.trim().toLowerCase();let shown=0;items.forEach(item=>{const matchGroup=group==="all"||item.dataset.group===group;const matchText=!q||(item.dataset.search+" "+item.innerText).toLowerCase().includes(q);item.hidden=!(matchGroup&&matchText);if(!item.hidden)shown++});empty.style.display=shown?"none":"block"}buttons.forEach(button=>button.addEventListener("click",()=>{group=button.dataset.filter;buttons.forEach(b=>b.classList.toggle("active",b===button));apply()}));search.addEventListener("input",apply)})();
 </script>
 <script>document.getElementById("memberMenuToggle")?.addEventListener("click",()=>{const m=document.getElementById("memberMenu"),b=document.getElementById("memberMenuToggle"),open=m.hidden;m.hidden=!open;b.setAttribute("aria-expanded",String(open));});document.addEventListener("click",e=>{const w=document.querySelector(".member-menu-wrap");if(w&&!w.contains(e.target)){const m=document.getElementById("memberMenu"),b=document.getElementById("memberMenuToggle");m.hidden=true;b.setAttribute("aria-expanded","false");}});</script><script src="../assets/worldserva-translate.js" defer></script>
-</body></html>
+<script src="../assets/worldserva-back.js" defer></script></body></html>
 <style>
 .brand,.nav a,.search-label,.eyebrow,.meta,.quick a b{color:#16834a!important}.signout{color:#b42323!important;border-color:#b42323!important;background:transparent!important}
 </style>
