@@ -77,6 +77,26 @@ a:hover{color:var(--green,#16834a)}
 <script>
 (()=>{const search=document.getElementById("serviceSearch"),buttons=[...document.querySelectorAll(".filter")],items=[...document.querySelectorAll(".service")],empty=document.getElementById("empty");let group="all";function apply(){const q=search.value.trim().toLowerCase();let shown=0;items.forEach(item=>{const matchGroup=group==="all"||item.dataset.group===group;const matchText=!q||(item.dataset.search+" "+item.innerText).toLowerCase().includes(q);item.hidden=!(matchGroup&&matchText);if(!item.hidden)shown++});empty.style.display=shown?"none":"block"}buttons.forEach(button=>button.addEventListener("click",()=>{group=button.dataset.filter;buttons.forEach(b=>b.classList.toggle("active",b===button));apply()}));search.addEventListener("input",apply)})();
 </script>
+<!-- WORLDSERVA automatic site translation -->
+<div id="wsGoogleTranslate" style="position:absolute;left:-10000px;top:-10000px;width:1px;height:1px;overflow:hidden" aria-hidden="true"></div>
+<script>
+(function(){
+  var lang='en';try{lang=localStorage.getItem('worldserva_language')||'en'}catch(e){}
+  document.documentElement.lang=lang;
+  window.googleTranslateElementInit=function(){
+    if(!window.google||!google.translate)return;
+    new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'af,sq,am,ar,hy,az,eu,be,bn,bs,bg,my,ca,zh-CN,zh-TW,hr,cs,da,nl,en,et,tl,fi,fr,gl,ka,de,el,gu,ht,ha,he,hi,hu,is,ig,id,ga,it,ja,jv,kn,kk,km,rw,ko,ku,ky,lo,lv,lt,lb,mk,mg,ms,ml,mt,mi,mr,mn,ne,no,or,ps,fa,pl,pt,pa,ro,ru,sm,sr,st,sn,sd,si,sk,sl,so,es,sw,sv,tg,ta,te,th,tr,tk,uk,ur,uz,vi,cy,xh,yo,zu',autoDisplay:false},'wsGoogleTranslate');
+    if(lang!=='en'){
+      var combo=document.querySelector('#wsGoogleTranslate select.goog-te-combo');
+      if(combo){combo.value=lang;combo.dispatchEvent(new Event('change'));}
+      else{setTimeout(function(){var c=document.querySelector('#wsGoogleTranslate select.goog-te-combo');if(c){c.value=lang;c.dispatchEvent(new Event('change'));}},700);}
+    }
+  };
+  if(lang!=='en'){try{document.cookie='googtrans=/en/'+lang+';path=/;max-age=31536000';document.cookie='googtrans=/en/'+lang+';path=/;domain='+location.hostname+';max-age=31536000'}catch(e){}}
+  var s=document.createElement('script');s.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';s.async=true;document.head.appendChild(s);
+})();
+</script>
+<!-- End WORLDSERVA automatic site translation -->
 </body></html>
 <style>
 .brand,.nav a,.search-label,.eyebrow,.meta,.quick a b{color:#16834a!important}.signout{color:#b42323!important;border-color:#b42323!important;background:transparent!important}
