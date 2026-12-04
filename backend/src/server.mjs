@@ -69,7 +69,7 @@ async function authenticate(req) {
   }
 }
 
-async function readJson(req) {
+async function readJson(req, maxBytes = 16_384) {
   const contentType = req.headers["content-type"] || "";
   if (!contentType.toLowerCase().startsWith("application/json")) {
     const error = new Error("Content-Type must be application/json.");
@@ -82,7 +82,7 @@ async function readJson(req) {
   for await (const chunk of req) {
     const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
     size += bytes.length;
-    if (size > 16_384) {
+    if (size > maxBytes) {
       const error = new Error("Request body too large.");
       error.statusCode = 413;
       throw error;
@@ -104,6 +104,7 @@ export function createApp(engine = null, marketData = fetchTraderMadeQuotes, aut
   const memberEngines = new Map();
   const rateBuckets = new Map();
   const aiRateBuckets = new Map();
+  const aiUploadBuckets = new Map();
   const ratePolicy = (method, path) => {
     if (method === "GET" && path === "/api/v1/demo/journal") return { name: "journal", limit: 60 };
     if (method === "GET" && path === "/api/v1/market/quotes") return { name: "quotes", limit: 30 };
@@ -163,11 +164,30 @@ export function createApp(engine = null, marketData = fetchTraderMadeQuotes, aut
         return send(res, 429, { ok: false, error: "You've reached the short-term AI chat limit. Please wait a minute and try again." });
       }
       bucket.count += 1;
-      if (aiRateBuckets.size > 4000) {
-        for (const [key, value] of aiRateBuckets) if (value.resetAt <= now) aiRateBuckets.delete(key);
+      if (aiRateBuckets.size > 4000) for (const [key, value] of aiRateBuckets) if (value.resetAt <= now) aiRateBuckets.delete(key);
+      let body;
+      try { body = await readJson(req, 18 * 1024 * 1024); }
+      catch (error) { return send(res, error.statusCode || 400, { ok: false, error: error.statusCode === 413 ? "The upload request is too large." : error.message }); }
+      const files = Array.isArray(body.attachments) ? body.attachments : [];
+      if (files.length) {
+        const windowMs = 60 * 60 * 1000;
+        const previous = (aiUploadBuckets.get(clientAddress) || []).filter(timestamp => timestamp > now - windowMs);
+        if (previous.length + files.length > 20) {
+          const oldest = previous[0] || now;
+          const retryAfterSeconds = Math.max(1, Math.ceil((oldest + windowMs - now) / 1000));
+          aiUploadBuckets.set(clientAddress, previous);
+          return send(res, 429, { ok: false, error: "Upload limit reached: 20 files per rolling 60-minute period. Please wait before uploading more.", uploadsRemaining: Math.max(0, 20 - previous.length), retryAfterSeconds });
+        }
+        for (let i = 0; i < files.length; i++) previous.push(now);
+        aiUploadBuckets.set(clientAddress, previous);
+        body.uploadUsage = { remaining: Math.max(0, 20 - previous.length) };
+      } else {
+        const previous = (aiUploadBuckets.get(clientAddress) || []).filter(timestamp => timestamp > now - 60 * 60 * 1000);
+        body.uploadUsage = { remaining: Math.max(0, 20 - previous.length) };
       }
+      if (aiUploadBuckets.size > 4000) for (const [key, value] of aiUploadBuckets) if (!value.length || value[value.length - 1] <= now - 60 * 60 * 1000) aiUploadBuckets.delete(key);
       const aiHandler = createWorldservaAIHandler();
-      return aiHandler(req, res, readJson, send);
+      return aiHandler(req, res, async () => body, send);
     }
 
     if (req.method === "GET" && url.pathname === "/health") {
