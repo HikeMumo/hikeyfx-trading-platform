@@ -30,7 +30,7 @@ create index if not exists job_applications_job_idx on public.job_applications(j
 alter table public.job_posts enable row level security;
 alter table public.job_applications enable row level security;
 revoke all on public.job_posts,public.job_applications from public,anon,authenticated;
-grant select on public.job_posts to anon,authenticated;
+grant select(id,company_name,title,description,location_text,work_mode,employment_type,application_url,deadline,status,created_at,updated_at) on public.job_posts to anon,authenticated;
 grant insert(employer_id,company_name,title,description,location_text,work_mode,employment_type,application_url,deadline) on public.job_posts to authenticated;
 grant update(company_name,title,description,location_text,work_mode,employment_type,application_url,deadline,updated_at) on public.job_posts to authenticated;
 grant select on public.job_applications to authenticated;
@@ -39,7 +39,7 @@ create policy "Public read published jobs" on public.job_posts for select to ano
 drop policy if exists "Employers create own job drafts" on public.job_posts;
 create policy "Employers create own job drafts" on public.job_posts for insert to authenticated with check(employer_id=(select auth.uid()) and status='draft');
 drop policy if exists "Employers edit own jobs" on public.job_posts;
-create policy "Employers edit own jobs" on public.job_posts for update to authenticated using(employer_id=(select auth.uid())) with check(employer_id=(select auth.uid()));
+create policy "Employers edit own jobs" on public.job_posts for update to authenticated using(employer_id=(select auth.uid()) and status in ('draft','rejected')) with check(employer_id=(select auth.uid()) and status in ('draft','rejected'));
 drop policy if exists "Applicants and employers read related applications" on public.job_applications;
 create policy "Applicants and employers read related applications" on public.job_applications for select to authenticated using(applicant_id=(select auth.uid()) or exists(select 1 from public.job_posts j where j.id=job_id and j.employer_id=(select auth.uid())));
 create or replace function public.worldserva_submit_job(p_job_id uuid)
