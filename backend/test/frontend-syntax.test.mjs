@@ -21,8 +21,8 @@ test("WORLDSERVA public homepage exposes account access and six service categori
 test("homepage and language selector inline scripts parse", async () => {
   for (const path of ["index.html", "language/index.html"]) {
     const html = await read(path);
-    const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-      .filter(match => !/\\bsrc\\s*=/.test(match[1]) && match[2].trim());
+    const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+      .filter(match => !/\bsrc\s*=/.test(match[1]) && match[2].trim());
     assert.ok(scripts.length > 0, `${path} should contain its expected inline script`);
     scripts.forEach((match, index) => parse(match[2], `${path}-inline-${index + 1}.js`));
   }
@@ -37,8 +37,8 @@ test("member workspace has a searchable service directory and clear planned stat
   assert.match(html, /Availability note/);
   assert.match(html, /Planned/);
   assert.doesNotMatch(html, /HikeyFX/i);
-  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
-    .filter(match => !/\bsrc\s*=/.test(match[1]) && match[2].trim());
+    const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+      .filter(match => !/\bsrc\s*=/.test(match[1]) && match[2].trim());
   assert.ok(scripts.length > 0);
   scripts.forEach((match, index) => parse(match[2], `workspace-inline-${index + 1}.js`));
 });
