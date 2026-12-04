@@ -14,7 +14,7 @@
     const [p,c,l,rq,bk,qt,sb]=await Promise.all([
       db.from("provider_profiles").select("*").eq("user_id",user.id).maybeSingle(),
       db.from("service_categories").select("id,name,slug").eq("is_active",true).order("sort_order"),
-      db.from("service_listings").select("id,title,description,status,price_model,price_amount,currency,created_at").eq("provider_user_id",user.id).order("created_at",{ascending:false}),
+      db.from("service_listings").select("id,title,description,status,price_model,price_amount,currency,model_type,delivery_days,created_at").eq("provider_user_id",user.id).order("created_at",{ascending:false}),
       db.from("service_requests").select("id,request_message,status,created_at,service_listings(title)").eq("provider_user_id",user.id).order("created_at",{ascending:false}),
       db.from("service_bookings").select("id,slot_start,slot_end,timezone,status,service_listings(title)").eq("provider_id",user.id).order("slot_start",{ascending:true}),
       db.from("service_quotes").select("id,brief,status,amount,currency,delivery_days,created_at,service_listings(title)").eq("provider_id",user.id).order("created_at",{ascending:false}),
