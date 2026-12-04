@@ -22,7 +22,7 @@
   const visible=stories.filter(s=>Date.now()-new Date(s.created_at).getTime()<86400000);
   $("stories").innerHTML='<div class="story" id="addStory"><div class="ring add-story">+</div>Your story</div>'+visible.map(s=>'<div class="story" data-story="'+s.id+'"><div class="ring">'+(s.media_type==="image"&&s.media_url?'<img src="'+esc(s.media_url)+'">':s.media_type==="video"?'▶':'T')+'</div>'+esc(s.author_id===user?.id?"Your story":"Member")+'</div>').join("");
  }
- function renderAd(a){return '<article class="ad"><small>Sponsored · '+esc(a.advertiser||"Advertiser")+'</small><h3>'+esc(a.title)+'</h3>'+(a.body?'<p>'+esc(a.body)+'</p>':'')+(a.media_url?'<img class="media" src="'+esc(a.media_url)+'" alt="Advertisement">':'')+(a.target_url?'<p><a href="'+esc(a.target_url)+'" target="_blank" rel="noopener">Learn more</a></p>':'')+'</article>';}
+ function renderAd(a){return '<article class="ad"><small>Featured · '+esc(a.advertiser||"Advertiser")+'</small><h3>'+esc(a.title)+'</h3>'+(a.body?'<p>'+esc(a.body)+'</p>':'')+(a.media_url?'<img class="media" src="'+esc(a.media_url)+'" alt="Advertisement">':'')+(a.target_url?'<p><a href="'+esc(a.target_url)+'" target="_blank" rel="noopener">Learn more</a></p>':'')+'</article>';}
  function render(){
   renderStories();
   const chunks=[];
