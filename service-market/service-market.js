@@ -56,8 +56,8 @@ $("listings").addEventListener("submit",async e=>{
   const start=new Date(form.elements.slot.value);if(Number.isNaN(start.getTime())||start<=new Date()){status.textContent="Choose a future time.";button.disabled=false;return}
   result=await db.from("service_bookings").insert({service_id:id,buyer_id:user.id,provider_id:listings.find(x=>x.id===id).provider_user_id,slot_start:start.toISOString(),slot_end:new Date(start.getTime()+60*60000).toISOString(),timezone:form.elements.timezone.value.trim(),delivery_mode:"online"});
  }else if(model==="quote_milestone"||model==="package"){
-  const listing=listings.find(x=>x.id===id),packageId=model==="package"?form.elements.package?.value:null;
-  result=await db.from("service_quotes").insert({service_id:id,buyer_id:user.id,provider_id:listing.provider_user_id,brief:(model==="package"?"Package "+packageId+"\n":"")+form.elements.brief.value.trim()});
+  const listing=listings.find(x=>x.id===id),packageId=model==="package"?form.elements.package?.value:null,selectedPackage=packageId?(packageByService.get(id)||[]).find(p=>p.id===packageId):null;
+  result=await db.from("service_quotes").insert({service_id:id,package_id:packageId||null,buyer_id:user.id,provider_id:listing.provider_user_id,brief:(selectedPackage?"Package: "+selectedPackage.title+" ("+selectedPackage.currency+" "+selectedPackage.price+")\n":"")+form.elements.brief.value.trim()});
  }else if(model==="subscription"){
   const listing=listings.find(x=>x.id===id);
   result=await db.from("service_subscriptions").insert({service_id:id,buyer_id:user.id,provider_id:listing.provider_user_id,plan:form.elements.plan.value,status:"pending_partner"});
