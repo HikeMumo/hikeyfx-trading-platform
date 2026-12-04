@@ -56,6 +56,7 @@
     const labels={self_service:"Self-service / instant",booking:"Booking",quote_milestone:"Quote / milestones",package:"Package",subscription:"Subscription"};
     $("modelType").innerHTML=allowed.map(x=>'<option value="'+x+'">'+labels[x]+'</option>').join("");
     if(!allowed.length)$("modelType").innerHTML='<option value="">No delivery model configured</option>';
+    $("modelType").dispatchEvent(new Event("change"));
     $("packageService").querySelectorAll("option[data-dynamic]").forEach(x=>x.remove());
   }
   function renderPackages(rows,error){
@@ -146,11 +147,13 @@
     const created=await db.from("service_listings").insert(row).select("id").single();
     if(created.error){setStatus("listingStatus",created.error.message,true);$("saveListing").disabled=false;return;}
     if(modelType==="self_service"){
-      const safeName=file.name.normalize("NFKD").replace(/[^A-Za-z0-9._-]+/g,"_").slice(-120)||"download";
+      const safeName=file.name.normalize("NFKD").replace(/[^A-Za-z0-9._-]+/g,"_").slice(-120)||"download",extension=safeName.split(".").pop().toLowerCase();
+      const mimeByExtension={pdf:"application/pdf",zip:"application/zip",epub:"application/epub+zip",doc:"application/msword",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",xls:"application/vnd.ms-excel",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",ppt:"application/vnd.ms-powerpoint",pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation",txt:"text/plain",mp3:"audio/mpeg",m4a:"audio/mp4",mp4:"video/mp4"};
+      const productMime=mimeByExtension[extension];if(!productMime){setStatus("listingStatus","Unsupported file type. Upload PDF, ZIP, EPUB, Office, TXT, MP3, M4A or MP4.",true);$("saveListing").disabled=false;return;}
       const path=user.id+"/"+created.data.id+"/"+crypto.randomUUID()+"-"+safeName;
-      const uploaded=await db.storage.from("worldserva-downloads").upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false});
+      const uploaded=await db.storage.from("worldserva-downloads").upload(path,file,{contentType:productMime,upsert:false});
       if(uploaded.error){setStatus("listingStatus","Draft saved, but file upload failed: "+uploaded.error.message,true);$("saveListing").disabled=false;await load();return;}
-      const product=await db.from("service_digital_products").insert({service_id:created.data.id,provider_id:user.id,title:row.title,description:row.description,storage_path:path,original_filename:file.name,mime:file.type||"application/octet-stream",size_bytes:file.size});
+      const product=await db.from("service_digital_products").insert({service_id:created.data.id,provider_id:user.id,title:row.title,description:row.description,storage_path:path,original_filename:file.name,mime:productMime,size_bytes:file.size});
       if(product.error){await db.storage.from("worldserva-downloads").remove([path]);setStatus("listingStatus","File uploaded but product record failed: "+product.error.message,true);$("saveListing").disabled=false;await load();return;}
     }
     $("listingForm").reset();$("listingCountry").value="KE";$("region").value="Online";$("priceModel").dispatchEvent(new Event("change"));$("modelType").dispatchEvent(new Event("change"));setStatus("listingStatus",modelType==="self_service"?"Draft and digital file saved. Submit the listing for review when ready.":"Draft saved. It is private until submitted and approved.");await load();
