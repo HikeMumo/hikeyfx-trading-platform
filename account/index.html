@@ -50,23 +50,7 @@ a:hover{color:var(--green,#16834a)}
 <section class="section"><h2>Sign out</h2><p class="hint">Sign out of this WORLDSERVA account on this device.</p><button class="btn secondary" id="signOut" type="button">Sign out</button><p class="status" id="signOutStatus" role="status" aria-live="polite"></p></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../auth/config.js"></script><script src="./account.js"></script>
-<!-- WORLDSERVA first-party AI translation; fast cached + parallel batches -->
-<script>
-(function(){
- var lang='en';try{lang=localStorage.getItem('worldserva_language')||'en'}catch(e){}document.documentElement.lang=lang;if(!lang||lang==='en')return;
- var api=(window.WORLDSERVA_AI_API_BASE||'').trim().replace(/\/$/,'');var status=document.createElement('p');status.id='worldserva-translation-status';status.setAttribute('role','status');status.style.cssText='position:fixed;z-index:99999;bottom:8px;left:8px;right:8px;margin:0;padding:7px 10px;background:#fff;color:#16834a;font:14px Times New Roman,serif;text-align:center';status.textContent='Applying saved translations…';document.body.appendChild(status);
- function fail(msg){status.style.color='#b42323';status.textContent='Translation unavailable: '+msg}if(!api){fail('AI service address is missing.');return}
- var cacheKey='worldserva_ai_translation_cache_v1_'+lang,cache={};try{cache=JSON.parse(localStorage.getItem(cacheKey)||'{}');if(!cache||typeof cache!=='object')cache={}}catch(e){cache={}}
- var nodes=[],attrs=[],texts=[];var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentElement;if(!p||p.closest('script,style,noscript,textarea,code,pre,[contenteditable="true"],#worldserva-translation-status'))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}});
- while(walker.nextNode()){var n=walker.currentNode;if(n.nodeValue&&n.nodeValue.trim().length>1){nodes.push({node:n,original:n.nodeValue});texts.push(n.nodeValue)}}
- document.querySelectorAll('input[placeholder],textarea[placeholder],input[aria-label],button[aria-label],a[aria-label],img[alt],title').forEach(function(el){['placeholder','aria-label','alt'].forEach(function(a){var v=el.getAttribute(a);if(v&&v.trim().length>1){attrs.push({el:el,attr:a,original:v});texts.push(v)}});if(el.tagName==='TITLE'&&el.textContent.trim().length>1){attrs.push({el:el,attr:'textContent',original:el.textContent});texts.push(el.textContent)}});
- var unique=[],seen=new Set();texts.forEach(function(t){if(!seen.has(t)){seen.add(t);unique.push(t)}});var todo=unique.filter(function(t){return !cache[t]});function apply(){nodes.forEach(function(x){if(cache[x.original])x.node.nodeValue=cache[x.original]});attrs.forEach(function(a){if(cache[a.original]){if(a.attr==='textContent')a.el.textContent=cache[a.original];else a.el.setAttribute(a.attr,cache[a.original])}})}
- apply();if(!todo.length){status.textContent='Language ready';setTimeout(function(){status.remove()},1200);return}
- var chunks=[];for(var i=0;i<todo.length;i+=32)chunks.push(todo.slice(i,i+32));var failed=[];status.textContent='Translating '+todo.length+' text items…';
- Promise.all(chunks.map(async function(chunk,index){var message='Translate each UI string from English into language code '+lang+'. Return ONLY a JSON array of strings in the same order, no commentary. Preserve names, placeholders, numbers. Strings: '+JSON.stringify(chunk);try{var response=await fetch(api+'/api/v1/worldserva/ai/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:message,messages:[],attachments:[]})});var data=await response.json().catch(function(){return{}});if(!response.ok||!data.ok||typeof data.reply!=='string')throw new Error(data.error||('HTTP '+response.status));var raw=data.reply.trim();var match=raw.match(/\[[\s\S]*\]/);if(match)raw=match[0];var result=JSON.parse(raw);if(!Array.isArray(result)||result.length!==chunk.length)throw new Error('Unexpected AI translation format');chunk.forEach(function(original,j){if(typeof result[j]==='string'&&result[j].trim())cache[original]=result[j]});try{localStorage.setItem(cacheKey,JSON.stringify(cache))}catch(e){}apply();status.textContent='Translation progress: '+Math.min(todo.length,Object.keys(cache).length)+' cached';}catch(e){failed.push(String(e.message||e));console.error('WORLDSERVA translation batch error:',e)}})).then(function(){if(failed.length)fail(failed[0].slice(0,180));else{apply();status.textContent='Translation complete';setTimeout(function(){status.remove()},1400)}});
-})();
-</script>
-<!-- End WORLDSERVA first-party AI translation -->
+<script src="../assets/worldserva-translate.js" defer></script>
 </body></html>
 <style>
 .brand,.nav a,.eyebrow,.back{color:#16834a!important}.status[data-kind="error"]{color:#b42323!important}
