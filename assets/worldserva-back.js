@@ -1,4 +1,4 @@
-(()=>{if(document.querySelector("[data-ws-back]"))return;
+(()=>{const communityTabs=[...document.querySelectorAll(".tabs button")].map(b=>b.textContent.trim().toLowerCase());if(["classes","spotlight","alliance","favourites"].every(label=>communityTabs.includes(label)))return;if(document.querySelector("[data-ws-back]"))return;
 const target=document.querySelector("main")||document.querySelector(".wrap")||document.body;
 let back=target.querySelector(":scope > a.back, :scope > .back-link, :scope > button.back-link, :scope > .mobile-back, :scope > #backButton");
 if(!back)back=document.querySelector("a.back, a.back-link, button.back-link, .mobile-back, #backButton");
