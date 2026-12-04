@@ -48,7 +48,7 @@
   }
   function addAttribute(el, attr) {
     if (!el || el.closest('#worldserva-translation-status')) return;
-    var original = el.getAttribute(attr);
+    var original = attr === 'textContent' ? el.textContent : el.getAttribute(attr);
     if (!original || original.trim().length < 2) return;
     var key = attr + ':' + original;
     if (cache[key]) { el.setAttribute(attr, cache[key]); return; }
@@ -69,7 +69,7 @@
   function store(item, translated) {
     if (!translated || typeof translated !== 'string' || translated.trim() === item.original.trim()) return false;
     cache[item.key || item.original] = translated.trim();
-    if (item.node) item.node.nodeValue = translated;
+    if (item.node) { originals.set(item.node, item.original); item.node.nodeValue = translated; }
     else if (item.attr === 'textContent') item.el.textContent = translated;
     else item.el.setAttribute(item.attr, translated);
     return true;
