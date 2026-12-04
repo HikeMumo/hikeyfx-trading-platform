@@ -1,82 +1,37 @@
-(() => {
- const cfg=window.WORLDSERVA_SUPABASE_CONFIG||{},$=id=>document.getElementById(id);
- const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const say=(m,bad=false)=>{$("status").textContent=m;$("status").classList.toggle("error",bad);};
- if(!window.supabase||!cfg.url||!cfg.publishableKey){say("Social service is not configured.",true);return;}
+(()=>{
+ const cfg=window.WORLDSERVA_SUPABASE_CONFIG||{},$=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ if(!window.supabase||!cfg.url||!cfg.publishableKey){$("feed").innerHTML='<div class="empty">Social service is not configured.</div>';return;}
  const db=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true}});
- let user=null,posts=[],stories=[],ads=[],likes=new Set(),following=new Set(),file=null;
- const bucket="worldserva-media",fmt=t=>new Date(t).toLocaleString();
- async function uploadMedia(f){
-  if(!f)return {url:null,type:null};
-  const allowed=/^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime))$/.test(f.type);
-  if(!allowed)throw Error("Choose a JPG, PNG, WEBP, GIF, MP4, WEBM or MOV file.");
-  if(f.size>100*1024*1024)throw Error("The maximum upload size is 100 MB.");
-  const ext=(f.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"");
-  const path=user.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
-  const {error}=await db.storage.from(bucket).upload(path,f,{cacheControl:"3600",upsert:false,contentType:f.type});
-  if(error)throw error;
-  return {url:db.storage.from(bucket).getPublicUrl(path).data.publicUrl,type:f.type.startsWith("video/")?"video":"image"};
+ let user=null,posts=[],ads=[],profiles={},likes=new Set(),saved=new Set(),following=new Set(),selectedFile=null,activeTab="foryou",composeKind="post",commentPost=null,avatarUrl=null;
+ const bucket="worldserva-media",fmt=t=>new Date(t).toLocaleString(),avatar=id=>profiles[id]?.avatar_url||"";
+ function status(m,bad=false){$("status").textContent=m;$("status").classList.toggle("error",bad);}
+ function face(id){const src=avatar(id);return src?'<img class="avatar" src="'+esc(src)+'" alt="Profile picture">':'<span class="avatar">◉</span>';}
+ async function upload(f,folder){if(!f)return null;if(f.size>100*1024*1024)throw Error("Maximum upload size is 100 MB.");const ok=folder==="avatars"?/^image\/(jpeg|png|webp)$/.test(f.type):/^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime))$/.test(f.type);if(!ok)throw Error(folder==="avatars"?"Choose JPG, PNG or WEBP for your profile picture.":"Choose JPG, PNG, WEBP, GIF, MP4, WEBM or MOV.");const ext=(f.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"");const path=folder+"/"+user.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;const {error}=await db.storage.from(bucket).upload(path,f,{cacheControl:"3600",upsert:false,contentType:f.type});if(error)throw error;return db.storage.from(bucket).getPublicUrl(path).data.publicUrl;}
+ function renderAd(a){return '<article class="post"><span class="ad-label">Advertisement · '+esc(a.advertiser||"WORLDSERVA")+'</span>'+(a.media_url?'<img class="media" src="'+esc(a.media_url)+'" alt="Advertisement">':'<div class="media" style="display:grid;place-items:center;color:white;padding:30px;font-size:28px">'+esc(a.title)+'</div>')+'<div class="caption-panel"><b>'+esc(a.title)+'</b><p>'+esc(a.body||"")+'</p>'+(a.target_url?'<a class="ad-link" href="'+esc(a.target_url)+'">Learn more ↗</a>':'')+'</div></article>';}
+ function renderPost(p){const own=p.author_id===user?.id,liked=likes.has(p.id),isSaved=saved.has(p.id),isFollowing=following.has(p.author_id),video=p.media_type==="video";
+ let media=p.media_url?(video?'<video class="media autoplay-video" src="'+esc(p.media_url)+'" playsinline muted loop autoplay></video>':'<img class="media" src="'+esc(p.media_url)+'" alt="Photo shared by member">'):'';
+ return '<article class="post '+(!p.media_url?'post-text-only':'')+'" data-post="'+p.id+'">'+media+'<div class="caption-panel"><div class="post-author">'+face(p.author_id)+'<span>'+esc(profiles[p.author_id]?.display_name||"WORLDSERVA member")+'</span>'+(own?'':'<button class="follow" data-id="'+p.author_id+'">'+(isFollowing?"Following":"+ Follow")+'</button>')+'</div><div class="caption">'+esc(p.body)+'</div><small>'+esc(fmt(p.created_at))+'</small></div><aside class="post-actions"><button class="open-profile" data-id="'+p.author_id+'">'+face(p.author_id)+'<span>Profile</span></button><button class="like" data-id="'+p.id+'"><span class="glyph">'+(liked?"♥":"♡")+'</span><span>'+ (p.like_count||0)+'</span></button><button class="comments" data-id="'+p.id+'"><span class="glyph">●●</span><span>'+ (p.comment_count||0)+'</span></button><button class="save" data-id="'+p.id+'"><span class="glyph">'+(isSaved?"▣":"▢")+'</span><span>Save</span></button><button class="share" data-id="'+p.id+'"><span class="glyph">➦</span><span>Share</span></button>'+(own?'<button class="delete" data-id="'+p.id+'"><span class="glyph">⌫</span><span>Delete</span></button>':'')+'</aside></article>';
  }
- function mediaMarkup(p){if(!p.media_url)return "";return p.media_type==="video"?'<video class="media" src="'+esc(p.media_url)+'" controls playsinline preload="metadata"></video>':'<img class="media" src="'+esc(p.media_url)+'" alt="Shared photo" loading="lazy">';}
- function renderStories(){
-  const visible=stories.filter(s=>Date.now()-new Date(s.created_at).getTime()<86400000);
-  $("stories").innerHTML='<div class="story" id="addStory"><div class="ring add-story">+</div>Your story</div>'+visible.map(s=>'<div class="story" data-story="'+s.id+'"><div class="ring">'+(s.media_type==="image"&&s.media_url?'<img src="'+esc(s.media_url)+'">':s.media_type==="video"?'▶':'T')+'</div>'+esc(s.author_id===user?.id?"Your story":"Member")+'</div>').join("");
- }
- function renderAd(a){return '<article class="ad"><small>Featured · '+esc(a.advertiser||"Advertiser")+'</small><h3>'+esc(a.title)+'</h3>'+(a.body?'<p>'+esc(a.body)+'</p>':'')+(a.media_url?'<img class="media" src="'+esc(a.media_url)+'" alt="Advertisement">':'')+(a.target_url?'<p><a href="'+esc(a.target_url)+'" target="_blank" rel="noopener">Learn more</a></p>':'')+'</article>';}
- function render(){
-  renderStories();
-  const chunks=[];
-  posts.forEach((p,i)=>{
-   const count=p.like_count||0,liked=likes.has(p.id),follow=following.has(p.author_id);
-   chunks.push('<article class="post" data-post="'+p.id+'"><div class="post-head"><span><span class="author">'+(p.author_id===user?.id?"You":"WORLDSERVA member")+'</span> · '+esc(fmt(p.created_at))+'</span>'+(user&&p.author_id!==user.id?'<button class="follow" data-id="'+p.author_id+'">'+(follow?"Following":"Follow")+'</button>':'')+'</div>'+mediaMarkup(p)+'<p class="caption">'+esc(p.body)+'</p><div class="actions"><button class="like" data-id="'+p.id+'">'+(liked?"♥ Liked":"♡ Like")+' · '+count+'</button><button class="focus-comments" data-id="'+p.id+'">Comment</button><button class="share" data-id="'+p.id+'">Share</button></div><div class="comments" id="comments-'+p.id+'">'+(p.comments||[]).map(c=>'<p class="comment"><b>Member:</b> '+esc(c.body)+'</p>').join("")+(user?'<form class="comment-form" data-id="'+p.id+'"><input name="body" maxlength="1500" required placeholder="Write a comment…"><button type="submit">Send</button></form>':'')+'</div></article>');
-   if((i+1)%4===0&&ads[(i+1)/4-1])chunks.push(renderAd(ads[(i+1)/4-1]));
-  });
-  $("feed").innerHTML=chunks.join("")||'<p class="empty">No posts yet. Be the first to share a photo, video or story.</p>';
- }
- async function load(){
-  say("Loading feed…");
-  const cutoff=new Date(Date.now()-86400000).toISOString();
-  const [p,s,a]=await Promise.all([
-   db.from("community_posts").select("id,author_id,body,media_url,media_type,post_kind,created_at").eq("visibility","public").eq("post_kind","post").order("created_at",{ascending:false}).limit(60),
-   db.from("community_posts").select("id,author_id,body,media_url,media_type,post_kind,created_at").eq("visibility","public").eq("post_kind","story").gte("created_at",cutoff).order("created_at",{ascending:false}).limit(30),
-   db.from("community_ads").select("id,title,body,media_url,target_url,advertiser").eq("active",true).limit(8)
-  ]);
-  if(p.error){say("Could not load feed: "+p.error.message,true);return;}
-  posts=p.data||[];stories=s.data||[];ads=a.data||[];
-  const ids=posts.map(x=>x.id),authorIds=[...new Set(posts.map(x=>x.author_id).filter(x=>x!==user?.id))];
-  if(ids.length){const [l,c]=await Promise.all([db.from("community_likes").select("post_id,user_id").in("post_id",ids),db.from("community_comments").select("id,post_id,author_id,body,created_at").in("post_id",ids).order("created_at")]);
-   if(!l.error){(l.data||[]).forEach(x=>{const p=posts.find(z=>z.id===x.post_id);if(p){p.like_count=(p.like_count||0)+1;if(user&&x.user_id===user.id)likes.add(p.id);}});}
-   if(!c.error)(c.data||[]).forEach(x=>{const p=posts.find(z=>z.id===x.post_id);if(p){p.comments=p.comments||[];p.comments.push(x);}});
-  }
-  if(user&&authorIds.length){const {data}=await db.from("community_follows").select("followed_id").eq("follower_id",user.id).in("followed_id",authorIds);(data||[]).forEach(x=>following.add(x.followed_id));}
-  render();say(posts.length+" posts · "+stories.length+" recent stories");
- }
- async function publish(kind){
-  if(!user){location.href="../auth/";return;}
-  const body=$("postBody").value.trim();if(!body){say("Add some text or a caption before publishing.",true);return;}
-  $("publish").disabled=true;say("Uploading and publishing…");
-  try{
-   const uploaded=await uploadMedia(file);
-   const {error}=await db.from("community_posts").insert({author_id:user.id,body,visibility:"public",media_url:uploaded.url,media_type:uploaded.type,post_kind:kind});
-   if(error)throw error;
-   $("postBody").value="";$("file").value="";$("fileName").textContent="";file=null;
-   $("publish").disabled=false;say(kind==="story"?"Story published.":"Post published.");await load();
-  }catch(e){$("publish").disabled=false;say(e.message||"Could not publish.",true);}
- }
- $("file").addEventListener("change",e=>{file=e.target.files?.[0]||null;$("fileName").textContent=file?file.name:"";});
- $("postForm").addEventListener("submit",e=>{e.preventDefault();publish("post");});
- $("newStory").addEventListener("click",()=>{if(!user){location.href="../auth/";return;}publish("story");});
- $("stories").addEventListener("click",e=>{if(e.target.closest("#addStory")){$("postBody").focus();return;}const item=e.target.closest("[data-story]");if(!item)return;const s=stories.find(x=>x.id===item.dataset.story);if(!s)return;$("storyTitle").textContent=s.author_id===user?.id?"Your story":"WORLDSERVA story";$("storyContent").innerHTML=(s.media_type==="video"?'<video class="modal-media" src="'+esc(s.media_url)+'" controls autoplay playsinline></video>':s.media_type==="image"?'<img class="modal-media" src="'+esc(s.media_url)+'">':'')+'<p>'+esc(s.body)+'</p><small>'+esc(fmt(s.created_at))+'</small>';$("storyModal").classList.add("open");});
- $("closeStory").addEventListener("click",()=>{$("storyModal").classList.remove("open");$("storyContent").innerHTML="";});
- $("feed").addEventListener("click",async e=>{
-  const b=e.target.closest("button");if(!b)return;const id=b.dataset.id;
-  if(b.classList.contains("focus-comments")){$("comments-"+id)?.scrollIntoView({behavior:"smooth",block:"center"});$("comments-"+id)?.querySelector("input")?.focus();return;}
-  if(b.classList.contains("share")){const p=posts.find(x=>x.id===id),url=location.origin+location.pathname+"#"+id;try{if(navigator.share)await navigator.share({title:"WORLDSERVA post",text:p?.body||"See this post",url});else{await navigator.clipboard.writeText(url);say("Post link copied.");}}catch(err){if(err.name!=="AbortError")say("Could not share this post.",true);}return;}
-  if(!user){location.href="../auth/";return;}
-  b.disabled=true;
-  if(b.classList.contains("like")){const already=likes.has(id),q=already?db.from("community_likes").delete().eq("post_id",id).eq("user_id",user.id):db.from("community_likes").insert({post_id:id,user_id:user.id});const {error}=await q;if(error)say(error.message,true);else{if(already)likes.delete(id);else likes.add(id);await load();}}
-  if(b.classList.contains("follow")){const already=following.has(id),q=already?db.from("community_follows").delete().eq("follower_id",user.id).eq("followed_id",id):db.from("community_follows").insert({follower_id:user.id,followed_id:id});const {error}=await q;if(error)say(error.message,true);else{if(already)following.delete(id);else following.add(id);await load();}}
- });
- $("feed").addEventListener("submit",async e=>{const f=e.target.closest(".comment-form");if(!f)return;e.preventDefault();if(!user){location.href="../auth/";return;}const body=f.elements.body.value.trim();if(!body)return;const {error}=await db.from("community_comments").insert({post_id:f.dataset.id,author_id:user.id,body});if(error)say(error.message,true);else await load();});
- (async()=>{const {data,error}=await db.auth.getSession();if(error){say(error.message,true);return;}user=data.session?.user||null;$("sideUser").textContent=user?"Signed in as "+(user.email||"member"):"Sign in to follow and publish.";await load();})();
+ function render(){let list=posts;if(activeTab==="following")list=list.filter(p=>following.has(p.author_id));if(activeTab==="stem")list=list.filter(p=>/stem|science|technology|engineering|math/i.test(p.body));const out=[];list.forEach((p,i)=>{out.push(renderPost(p));if((i+1)%4===0&&ads[(i+1)/4-1])out.push(renderAd(ads[(i+1)/4-1]));});$("feed").innerHTML=out.join("")||'<div class="empty">'+(activeTab==="following"?"Follow members to see their posts here.":"No posts yet. Be the first to share a photo, video or text story.")+'</div>';observeVideos();}
+ function observeVideos(){const vids=[...document.querySelectorAll(".autoplay-video")];if(!("IntersectionObserver"in window)){vids.forEach(v=>v.play().catch(()=>{}));return;}const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.play().catch(()=>{});else e.target.pause();}),{threshold:.65});vids.forEach(v=>io.observe(v));}
+ async function load(){const cutoff=new Date(Date.now()-86400000).toISOString();const [p,a]=await Promise.all([db.from("community_posts").select("id,author_id,body,media_url,media_type,post_kind,created_at").eq("visibility","public").in("post_kind",["post","story"]).order("created_at",{ascending:false}).limit(80),db.from("community_ads").select("id,title,body,media_url,target_url,advertiser").eq("active",true).limit(12)]);if(p.error){$("feed").innerHTML='<div class="empty">Could not load feed: '+esc(p.error.message)+'</div>';return;}posts=p.data||[];ads=a.data||[];const ids=posts.map(x=>x.id),authors=[...new Set(posts.map(x=>x.author_id))];if(authors.length){const {data}=await db.from("profiles").select("id,display_name,avatar_url").in("id",authors);(data||[]).forEach(x=>profiles[x.id]=x);}if(ids.length){const [l,c]=await Promise.all([db.from("community_likes").select("post_id,user_id").in("post_id",ids),db.from("community_comments").select("post_id").in("post_id",ids)]);posts.forEach(x=>{x.like_count=(l.data||[]).filter(y=>y.post_id===x.id).length;x.comment_count=(c.data||[]).filter(y=>y.post_id===x.id).length;});(l.data||[]).filter(x=>x.user_id===user?.id).forEach(x=>likes.add(x.post_id));}
+ if(user){const [fl,sv]=await Promise.all([db.from("community_follows").select("followed_id").eq("follower_id",user.id),db.from("community_saves").select("post_id").eq("user_id",user.id)]);following=new Set((fl.data||[]).map(x=>x.followed_id));saved=new Set((sv.data||[]).map(x=>x.post_id));}
+ render();}
+ function openComposer(kind){if(!user){location.href="../auth/";return;}composeKind=kind;$("composeTitle").textContent=kind==="story"?"Create text or media story":"Create post";$("composer").classList.add("open");}
+ function clearPreview(){selectedFile=null;$("file").value="";$("previewWrap").innerHTML="";$("removeFile").classList.add("hide");}
+ $("create").addEventListener("click",()=>openComposer("post"));
+ $("cancelCompose").addEventListener("click",e=>{e.preventDefault();$("composer").classList.remove("open");clearPreview();});
+ $("file").addEventListener("change",e=>{clearPreview();selectedFile=e.target.files?.[0]||null;if(!selectedFile)return;const url=URL.createObjectURL(selectedFile);const el=document.createElement(selectedFile.type.startsWith("video/")?"video":"img");el.className="preview";el.src=url;if(el.tagName==="VIDEO"){el.controls=true;el.playsInline=true;} $("previewWrap").append(el);$("removeFile").classList.remove("hide");});
+ $("removeFile").addEventListener("click",clearPreview);
+ $("publish").addEventListener("click",async()=>{const body=$("postBody").value.trim();if(!body&&!selectedFile){status("Add text or select a photo/video first.",true);return;}$("publish").disabled=true;status("Uploading and publishing…");try{let mediaUrl=null,mediaType=null;if(selectedFile){mediaUrl=await upload(selectedFile,"posts");mediaType=selectedFile.type.startsWith("video/")?"video":"image";}const {error}=await db.from("community_posts").insert({author_id:user.id,body:body||" ",visibility:"public",media_url:mediaUrl,media_type:mediaType,post_kind:composeKind});if(error)throw error;$("postBody").value="";$("composer").classList.remove("open");clearPreview();status("Published.");await load();$("feed").scrollTo({top:0,behavior:"smooth"});}catch(e){status(e.message||"Could not publish.",true);}finally{$("publish").disabled=false;}});
+ $("feed").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const id=b.dataset.id;if(b.classList.contains("open-profile")){if(id===user?.id)openProfile();else alert(profiles[id]?.display_name||"WORLDSERVA member");return;}if(b.classList.contains("delete")){if(!confirm("Delete this post permanently?"))return;const {error}=await db.from("community_posts").delete().eq("id",id).eq("author_id",user.id);if(error)alert(error.message);else await load();return;}if(b.classList.contains("share")){const p=posts.find(x=>x.id===id),url=location.origin+location.pathname+"#"+id;try{if(navigator.share)await navigator.share({title:"WORLDSERVA",text:p?.body||"View this post",url});else{await navigator.clipboard.writeText(url);alert("Post link copied.");}}catch(err){if(err.name!=="AbortError")alert("Sharing was not available.");}return;}if(!user){location.href="../auth/";return;}if(b.classList.contains("like")){const exists=likes.has(id),q=exists?db.from("community_likes").delete().eq("post_id",id).eq("user_id",user.id):db.from("community_likes").insert({post_id:id,user_id:user.id});const {error}=await q;if(error)alert(error.message);else{if(exists)likes.delete(id);else likes.add(id);await load();}return;}if(b.classList.contains("save")){const exists=saved.has(id),q=exists?db.from("community_saves").delete().eq("post_id",id).eq("user_id",user.id):db.from("community_saves").insert({post_id:id,user_id:user.id});const {error}=await q;if(error)alert(error.message);else{if(exists)saved.delete(id);else saved.add(id);await load();}return;}if(b.classList.contains("follow")){const exists=following.has(id),q=exists?db.from("community_follows").delete().eq("follower_id",user.id).eq("followed_id",id):db.from("community_follows").insert({follower_id:user.id,followed_id:id});const {error}=await q;if(error)alert(error.message);else{if(exists)following.delete(id);else following.add(id);await load();}return;}if(b.classList.contains("comments")){commentPost=id;const {data,error}=await db.from("community_comments").select("id,author_id,body,created_at").eq("post_id",id).order("created_at");$("commentList").innerHTML=error?esc(error.message):(data||[]).map(c=>'<div class="comment"><b>'+esc(profiles[c.author_id]?.display_name||"Member")+'</b><p>'+esc(c.body)+'</p></div>').join("")||"No comments yet."; $("commentPanel").classList.add("open");}});
+ $("commentForm").addEventListener("submit",async e=>{e.preventDefault();if(!user||!commentPost)return;const body=e.target.elements.body.value.trim();if(!body)return;const {error}=await db.from("community_comments").insert({post_id:commentPost,author_id:user.id,body});if(error)alert(error.message);else{e.target.reset();const {data}=await db.from("community_comments").select("id,author_id,body,created_at").eq("post_id",commentPost).order("created_at");$("commentList").innerHTML=(data||[]).map(c=>'<div class="comment"><b>'+esc(profiles[c.author_id]?.display_name||"Member")+'</b><p>'+esc(c.body)+'</p></div>').join("");}});
+ $("closeComments").addEventListener("click",e=>{e.preventDefault();$("commentPanel").classList.remove("open");});
+ function openProfile(){if(!user){location.href="../auth/";return;}$("profileScreen").classList.add("open");$("profileAvatar").src=avatarUrl||"";$("profileName").textContent=profiles[user.id]?.display_name||user.email||"Your profile";}
+ $("closeProfile").addEventListener("click",e=>{e.preventDefault();$("profileScreen").classList.remove("open");});
+ $("avatarFile").addEventListener("change",e=>{const f=e.target.files?.[0];if(f){$("profileAvatar").src=URL.createObjectURL(f);}});
+ $("saveProfile").addEventListener("click",async()=>{const f=$("avatarFile").files?.[0];if(!f)return;$("saveProfile").disabled=true;try{const url=await upload(f,"avatars");const {error}=await db.from("profiles").update({avatar_url:url}).eq("id",user.id);if(error)throw error;avatarUrl=url;profiles[user.id]={...(profiles[user.id]||{}),avatar_url:url};$("profileStatus").textContent="Profile picture updated.";await load();}catch(e){$("profileStatus").textContent=e.message;}finally{$("saveProfile").disabled=false;}});
+ $("friends").addEventListener("click",e=>{e.preventDefault();activeTab="following";document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab==="following"));render();});
+ document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{activeTab=b.dataset.tab;document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));render();}));
+ (async()=>{const {data,error}=await db.auth.getSession();if(error){$("feed").innerHTML='<div class="empty">'+esc(error.message)+'</div>';return;}user=data.session?.user||null;if(user){const {data:p}=await db.from("profiles").select("id,display_name,avatar_url").eq("id",user.id).maybeSingle();if(p){profiles[user.id]=p;avatarUrl=p.avatar_url;}}await load();})();
 })();
