@@ -26,4 +26,4 @@ let searchTimer; $("search").addEventListener("input",()=>{clearTimeout(searchTi
 $("sendForm").addEventListener("submit",async e=>{e.preventDefault();const body=$("messageText").value.trim();if(!body||!selected)return;const recipient=selected;$("messageText").value="";const {error}=await db.from("direct_messages").insert({sender_id:me.id,recipient_id:recipient,body});if(error){$("messageText").value=body;setStatus("Message not sent: "+error.message,true);return;}setStatus("Message sent.");await openThread(recipient);await loadInbox();});
 await loadInbox();
 })();
-</script></body></html>
+</script><script src="../assets/worldserva-back.js" defer></script></body></html>
