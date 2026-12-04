@@ -26,5 +26,5 @@
  $("searchForm").addEventListener("submit",e=>{e.preventDefault();render()});
  $("query").addEventListener("input",render);
  $("filters").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{kind=b.dataset.kind;$("filters").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));render()}));
- const initial=new URLSearchParams(location.search).get("q")||"";$("query").value=initial;init();
+ const webSearch=$("webSearch");const updateWebSearch=()=>{webSearch.href="https://duckduckgo.com/?q="+encodeURIComponent($("query").value.trim());};$("query").addEventListener("input",updateWebSearch);const initial=new URLSearchParams(location.search).get("q")||"";$("query").value=initial;updateWebSearch();init();
 })();
