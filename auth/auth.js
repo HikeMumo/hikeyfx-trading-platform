@@ -87,7 +87,13 @@
   // marketplace tables gracefully; a missing bootstrap RPC must not block login.
   const bootstrapMember = async () => {
     const { error } = await client.rpc("worldserva_bootstrap_member");
-    if (error) throw error;
+    if (error) {
+      // Do not block an authenticated member from entering the app when optional
+      // profile bootstrap is unavailable; page-level data loading handles it.
+      setStatus("Signed in. Some profile data may finish loading after the workspace opens.", "info");
+      return false;
+    }
+    return true;
   };
 
   if (!window.supabase || !config.url || !config.publishableKey ||
