@@ -3,7 +3,9 @@
  const escape=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  if(!window.supabase||!cfg.url||!cfg.publishableKey){$("results").textContent="Marketplace is temporarily unavailable.";return;}
  const db=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true}});
- let records=[],group="all",signedIn=false;\n const initialQuery=new URLSearchParams(window.location.search).get("q")||"";\n $("search").value=initialQuery;
+ let records=[],group="all",signedIn=false;
+ const initialQuery=new URLSearchParams(window.location.search).get("q")||"";
+ $("search").value=initialQuery;
  function render(){
   const query=$("search").value.trim().toLowerCase();
   const filtered=records.filter(x=>(group==="all"||x.group_key===group)&&(!query||[x.title,x.description,x.provider_profiles?.public_name,x.service_categories?.name,x.city,x.country_code,x.service_region].join(" ").toLowerCase().includes(query)));
