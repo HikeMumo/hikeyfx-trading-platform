@@ -25,7 +25,7 @@
  function setCameraMode(mode){cameraMode=mode;$("cameraMode").textContent=mode.toUpperCase();$("cameraHint").textContent=mode==="photo"?"Tap the shutter to take a photo":"Tap to start recording; tap again to stop";$("cameraCapture").classList.toggle("recording",false);}
  $("create").addEventListener("click",()=>$("cameraChoice").classList.add("open"));
  $("cancelChoice").addEventListener("click",()=>$("cameraChoice").classList.remove("open"));
- $("openLocalUpload").addEventListener("click",()=>{$("cameraChoice").classList.remove("open");const picker=$("file");picker.value="";picker.click();});
+ $("openLocalUpload").addEventListener("click",()=>{$("cameraChoice").classList.remove("open");const picker=$("file");picker.value="";if(typeof picker.showPicker==="function"){picker.showPicker();}else{picker.click();}});
  $("openWorldCamera").addEventListener("click",()=>{$("cameraChoice").classList.remove("open");setCameraMode("photo");startCamera();});
  $("closeCamera").addEventListener("click",()=>{stopCamera();$("cameraScreen").classList.remove("open");});
  $("switchCamera").addEventListener("click",async()=>{cameraFacing=cameraFacing==="user"?"environment":"user";stopCamera();await startCamera();});
