@@ -118,6 +118,13 @@ input:focus,textarea:focus,select:focus{border-bottom-color:#16834a!important;ou
         </div>
         <button class="submit" id="submitButton" type="submit">Sign in</button>
       </form>
+      <section id="otpVerification" hidden aria-label="Email OTP verification" style="margin-top:16px">
+        <label for="emailOtp">Email verification code</label>
+        <input id="emailOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Enter 6-digit code" aria-describedby="otpHelp">
+        <p id="otpHelp" class="sub" style="font-size:12px;margin:8px 0">Enter the one-time code sent to your email.</p>
+        <button class="submit" id="verifyOtpButton" type="button">Verify code</button>
+        <button class="forgot" id="resendOtpButton" type="button" style="margin-top:12px">Resend code</button>
+      </section>
       <div class="status" id="status" role="status" aria-live="polite"></div>
       <p class="fine">Create an account to begin your WORLDSERVA journey. Service features are introduced as the platform develops.</p>
     </section>
