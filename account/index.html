@@ -18,8 +18,8 @@ details{padding:12px 0;border-top:1px solid #eee}summary{cursor:pointer;font-siz
 <body>
 <header><div class="wrap bar"><a class="brand" href="../" aria-label="WORLDSERVA home"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#16834a" stroke-width="2"/><path d="M4 20h32M20 4c10 9 10 23 0 32M20 4c-10 9-10 23 0 32M8 10c8 5 16 5 24 0M8 30c8-5 16-5 24 0" fill="none" stroke="#16834a" stroke-width="1.4"/></svg><span>worldserva</span></a><nav class="nav"><a href="../">Home</a><a href="../community/">Community</a></nav></div></header>
 <main class="wrap">
-<div class="eyebrow">Member settings</div><h1>Account</h1><p class="intro">Your profile, preferences, activity, and account controls—neatly organized.</p>
-<section class="section" id="identity"><h2>1. Identity &amp; Profile</h2><p class="hint">Manage the information displayed on your member profile.</p>
+<div class="eyebrow">Member settings</div><h1>Account</h1>
+<section class="section" id="identity"><h2>Identity &amp; Profile</h2><p class="hint">Manage the information displayed on your member profile.</p>
 <div class="field"><label>Email address (primary login)</label><div class="readonly" id="email">Loading account…</div></div>
 <div class="field"><label>Account ID (unique)</label><div class="readonly" id="accountId">Loading…</div></div>
 <form id="profileForm">
@@ -33,22 +33,22 @@ details{padding:12px 0;border-top:1px solid #eee}summary{cursor:pointer;font-siz
 <button class="btn" id="saveProfile" type="submit">Save profile</button><p class="status" id="profileStatus" role="status" aria-live="polite"></p></form>
 <p class="hint">Profile photo/avatar: edit this through your profile page when photo management is available.</p>
 </section>
-<section class="section" id="settings"><h2>2. Account Settings</h2>
-<div class="group"><h3>Email preferences</h3><p class="hint">Email notifications on/off and preference controls.</p></div>
-<div class="group"><h3>Password &amp; security settings</h3><form id="passwordForm"><div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></div><div class="field"><label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></div><button class="btn" id="savePassword" type="submit">Change password</button><p class="status" id="passwordStatus" role="status" aria-live="polite"></p></form></div>
-<ul class="items"><li>Two-factor authentication (2FA)</li><li>Connected accounts (Google, Apple, etc.)</li><li>Timezone</li><li>Theme (light / dark)</li><li>Privacy settings (public / private profile)</li></ul>
-</section>
-<section class="section" id="learning"><h2>3. Learning / Study Data</h2><ul class="items"><li>Enrolled classes</li><li>Completed classes / progress</li><li>Saved / bookmarked content (Favourites)</li><li>Study history</li><li>Certificates / achievements</li><li>Notes or study materials</li></ul></section>
-<section class="section" id="community-data"><h2>4. Social &amp; Community (Alliance)</h2><ul class="items"><li>Followers / following</li><li>Groups / alliances joined</li><li>Posts, comments, replies</li><li>Reactions / likes given</li><li>Mentions / tags</li><li>Blocked / muted users</li></ul></section>
-<section class="section" id="discovery"><h2>5. Activity &amp; Discovery (Spotlight)</h2><ul class="items"><li>Recommended content history</li><li>Viewed / watched history</li><li>Search history</li><li>Interests / topics selected</li><li>Recently viewed</li></ul></section>
-<section class="section" id="security"><h2>6. Security &amp; Access</h2><ul class="items"><li>Login history / active sessions</li><li>Devices logged in</li><li>Password reset options</li><li>Account recovery email / phone</li><li>Data download / export</li></ul></section>
-<section class="section" id="notifications"><h2>7. Notifications</h2><ul class="items"><li>Email notifications</li><li>Push notifications</li><li>In-app alerts</li><li>Digest frequency</li><li>Mute options</li></ul></section>
-<section class="section" id="billing"><h2>8. Billing (if paid features)</h2><ul class="items"><li>Subscription plan</li><li>Payment methods</li><li>Billing history / invoices</li><li>Upgrade / cancel options</li></ul></section>
-<section class="section" id="support"><h2>9. Support &amp; Legal</h2><ul class="items"><li><a href="../help-desk/">Help center / contact support</a></li><li>Terms of service acceptance</li><li>Privacy policy acceptance</li><li>Report a problem</li><li>Feedback / suggestions</li></ul></section>
-<section class="section" id="backend"><h2>10. Admin / Backend (account records)</h2><p class="hint">Administrative records are stored by the platform and are not displayed as editable profile fields.</p><ul class="items"><li>Account creation date</li><li>Last login</li><li>Account status (active / suspended / deleted)</li><li>Role / permissions</li><li>Verification status (email / phone verified)</li></ul></section>
+<section class="section" id="settings"><h2>Account Settings</h2>
 
-<section class="section" id="signout"><h2>12. Sign out</h2><p class="hint">Sign out of this account on this device.</p><button class="btn" id="signOut" type="button">Sign out</button><p class="status" id="signOutStatus" role="status" aria-live="polite"></p></section>
-<section class="section" id="deleteAccountSection"><h2>13. Delete account</h2><p class="danger-note">Permanently delete your account. This cannot be undone.</p><button class="btn danger" id="deleteAccount" type="button">Delete account permanently</button><p class="status error" id="deleteAccountStatus" role="status" aria-live="polite"></p></section>
+<div class="group"><h3>Password &amp; security settings</h3><form id="passwordForm"><div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></div><div class="field"><label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></div><button class="btn" id="savePassword" type="submit">Change password</button><p class="status" id="passwordStatus" role="status" aria-live="polite"></p></form></div>
+
+</section>
+
+
+
+
+
+
+<section class="section" id="support"><h2>Support</h2><a href="../help-desk/">Help Desk</a></section>
+
+
+<section class="section" id="signout"><h2>Sign out</h2><p class="hint">Sign out of this account on this device.</p><button class="btn" id="signOut" type="button">Sign out</button><p class="status" id="signOutStatus" role="status" aria-live="polite"></p></section>
+<section class="section" id="deleteAccountSection"><h2>Delete account</h2><p class="danger-note">Permanently delete your account. This cannot be undone.</p><button class="btn danger" id="deleteAccount" type="button">Delete account permanently</button><p class="status error" id="deleteAccountStatus" role="status" aria-live="polite"></p></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="../auth/config.js"></script><script src="./account.js"></script><script src="../assets/worldserva-translate.js" defer></script><script src="../assets/worldserva-back.js" defer></script>
 </body></html>
