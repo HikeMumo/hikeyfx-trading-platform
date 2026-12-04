@@ -89,6 +89,23 @@ header .actions .btn.light{color:#000!important;background:#fff!important;border
  header .actions .btn.green{padding:0 8px!important;font-size:9px!important}
 }
 </style>
+<style id="worldserva-full-width-balanced-header">
+/* Full-bleed sticky header: distribute the menu, identity and primary action across the viewport. */
+header{width:100%;}
+header>.wrap.bar{width:100%;max-width:none;margin:0;padding-inline:clamp(16px,3.2vw,44px);}
+header .bar{display:flex;align-items:center;justify-content:space-between;gap:clamp(14px,2.5vw,34px);}
+header .brand{flex-shrink:0;}
+header .nav{flex:1;justify-content:center;}
+header .actions{flex-shrink:0;}
+@media(max-width:680px){
+ header>.wrap.bar{padding-inline:clamp(12px,4vw,20px);}
+ header .bar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:clamp(8px,2.5vw,14px);}
+ header .menu-toggle{grid-column:1;justify-self:start;}
+ header .brand{grid-column:2;justify-self:center;}
+ header .actions{grid-column:3;justify-self:end;}
+}
+@media(max-width:360px){header>.wrap.bar{padding-inline:10px;}header .bar{column-gap:5px;}}
+</style>
 </head>
 <body>
 <header>
