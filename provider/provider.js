@@ -127,7 +127,7 @@
     if(error){setStatus("profileStatus",error.message,true);$("submitProfile").disabled=false;return;}
     profile.status=data;fillProfile();setStatus("profileStatus","Your provider profile has been submitted.");
   });
-  $("category").addEventListener("change",refreshModelOptions);$("priceModel").addEventListener("change",()=>{
+  $("category").addEventListener("change",refreshModelOptions);$("modelType").addEventListener("change",()=>{$("digitalFileWrap").classList.toggle("hidden",$("modelType").value!=="self_service");$("digitalFile").required=$("modelType").value==="self_service";});$("priceModel").addEventListener("change",()=>{
     const needs=["fixed","hourly"].includes($("priceModel").value);
     $("amountWrap").classList.toggle("hidden",!needs);$("currencyWrap").classList.toggle("hidden",!needs);
     $("amount").required=needs;$("currency").required=needs;
@@ -136,13 +136,24 @@
   $("packageForm").addEventListener("submit",async e=>{e.preventDefault();const button=$("savePackage");button.disabled=true;const {error}=await db.rpc("worldserva_provider_save_package",{p_service_id:$("packageService").value,p_tier:$("packageTier").value,p_title:$("packageTitle").value.trim(),p_description:$("packageDescription").value.trim(),p_price:Number($("packagePrice").value),p_currency:$("packageCurrency").value.trim().toUpperCase(),p_delivery_days:Number($("packageDays").value)});if(error){setStatus("packageStatus",error.message,true);button.disabled=false;return;}setStatus("packageStatus","Package saved.");$("packageForm").reset();await load();button.disabled=false;});
   $("listingForm").addEventListener("submit",async e=>{
     e.preventDefault();$("saveListing").disabled=true;setStatus("listingStatus","Saving draft…");
-    const priceModel=$("priceModel").value,needs=["fixed","hourly"].includes(priceModel),amount=needs?Number($("amount").value):null;
+    const modelType=$("modelType").value,priceModel=$("priceModel").value,needs=["fixed","hourly"].includes(priceModel),amount=needs?Number($("amount").value):null,file=$("digitalFile").files[0]||null;
     if(needs&&(!Number.isFinite(amount)||amount<0||!$("currency").value.trim())){setStatus("listingStatus","Enter a valid amount and currency.",true);$("saveListing").disabled=false;return;}
+    if(modelType==="self_service"&&!file){setStatus("listingStatus","Choose the digital product file to upload.",true);$("saveListing").disabled=false;return;}
+    if(modelType==="self_service"&&file&&file.size>50*1024*1024){setStatus("listingStatus","The file must be 50 MB or smaller.",true);$("saveListing").disabled=false;return;}
     const country=$("listingCountry").value.trim().toUpperCase();
     if(!/^[A-Z]{2}$/.test(country)){setStatus("listingStatus","Enter a valid 2-letter country code.",true);$("saveListing").disabled=false;return;}
-    const row={provider_user_id:user.id,category_id:Number($("category").value),model_type:$("modelType").value,delivery_days:Number($("deliveryDays").value)||null,title:$("title").value.trim(),description:$("description").value.trim(),service_region:$("region").value.trim(),country_code:country,city:$("listingCity").value.trim()||null,price_model:priceModel,price_amount:amount,currency:needs?$("currency").value.trim().toUpperCase():null};
-    const {error}=await db.from("service_listings").insert(row);
-    if(error)setStatus("listingStatus",error.message,true);else{$("listingForm").reset();$("listingCountry").value="KE";$("region").value="Online";$("priceModel").dispatchEvent(new Event("change"));setStatus("listingStatus","Draft saved. It is private until submitted and approved.");await load();}
+    const row={provider_user_id:user.id,category_id:Number($("category").value),model_type:modelType,delivery_days:Number($("deliveryDays").value)||null,title:$("title").value.trim(),description:$("description").value.trim(),service_region:$("region").value.trim(),country_code:country,city:$("listingCity").value.trim()||null,price_model:priceModel,price_amount:amount,currency:needs?$("currency").value.trim().toUpperCase():null};
+    const created=await db.from("service_listings").insert(row).select("id").single();
+    if(created.error){setStatus("listingStatus",created.error.message,true);$("saveListing").disabled=false;return;}
+    if(modelType==="self_service"){
+      const safeName=file.name.normalize("NFKD").replace(/[^A-Za-z0-9._-]+/g,"_").slice(-120)||"download";
+      const path=user.id+"/"+created.data.id+"/"+crypto.randomUUID()+"-"+safeName;
+      const uploaded=await db.storage.from("worldserva-downloads").upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false});
+      if(uploaded.error){setStatus("listingStatus","Draft saved, but file upload failed: "+uploaded.error.message,true);$("saveListing").disabled=false;await load();return;}
+      const product=await db.from("service_digital_products").insert({service_id:created.data.id,provider_id:user.id,title:row.title,description:row.description,storage_path:path,original_filename:file.name,mime:file.type||"application/octet-stream",size_bytes:file.size});
+      if(product.error){await db.storage.from("worldserva-downloads").remove([path]);setStatus("listingStatus","File uploaded but product record failed: "+product.error.message,true);$("saveListing").disabled=false;await load();return;}
+    }
+    $("listingForm").reset();$("listingCountry").value="KE";$("region").value="Online";$("priceModel").dispatchEvent(new Event("change"));$("modelType").dispatchEvent(new Event("change"));setStatus("listingStatus",modelType==="self_service"?"Draft and digital file saved. Submit the listing for review when ready.":"Draft saved. It is private until submitted and approved.");await load();
     $("saveListing").disabled=false;
   });
   load().catch(e=>setStatus("profileStatus",e.message||"Unable to load provider workspace.",true));
