@@ -90,7 +90,12 @@ a:hover{color:var(--green,#16834a)}
         <button class="forgot" id="forgotPassword" type="button">Forgot password?</button>
         <div id="confirmField" hidden>
           <label for="confirmPassword">Confirm password</label>
-          <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Enter your password again">
+          <div class="password-wrap">
+            <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Enter your password again">
+            <button class="password-toggle" id="confirmPasswordToggle" type="button" aria-label="Show confirmation password" aria-pressed="false">
+              <svg class="password-eye" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
         </div>
         <button class="submit" id="submitButton" type="submit">Sign in</button>
       </form>
