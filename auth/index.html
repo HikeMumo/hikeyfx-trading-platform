@@ -106,3 +106,12 @@ a:hover{color:var(--green,#16834a)}
   <script src="./auth.js"></script>
 </body>
 </html>
+<style>
+/* Auth controls: show clear text labels and keep password-eye controls visually unboxed. */
+html,body,body *{font-family:'Times New Roman',Times,serif!important}
+#loginTab,#signupTab,#submitButton{font-size:14px!important;font-weight:700!important;letter-spacing:0!important;text-indent:0!important}
+#loginTab::before,#loginTab::after,#signupTab::before,#signupTab::after,#submitButton::before,#submitButton::after{content:none!important;display:none!important}
+.password-toggle{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important;padding:0!important;width:30px!important;height:30px!important;min-width:0!important;min-height:0!important;right:9px!important;color:#16834a!important}
+.password-toggle:hover,.password-toggle:focus,.password-toggle:active{background:transparent!important;border:0!important;box-shadow:none!important}
+.password-eye{display:block!important;width:20px!important;height:20px!important;background:transparent!important}
+</style>
