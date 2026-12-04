@@ -1,1 +1,6 @@
-// WORLDSERVA browser-side Supabase configuration.\n// Only the public publishable key is used here. Never put secret/service-role keys in the browser.\nwindow.WORLDSERVA_SUPABASE_CONFIG = {\n  url: "https://vjfibumamxlimstjcmcg.supabase.co",\n  publishableKey: "sb_publishable_abKPvYax2cqTqzQiNCyYYw__R1fwDuw"\n};\n
+// WORLDSERVA browser-side Supabase configuration.
+// Only the public publishable key is used here. Never put secret/service-role keys in the browser.
+window.WORLDSERVA_SUPABASE_CONFIG = {
+ url: "https://vjfibumamxlimstjcmcg.supabase.co",
+ publishableKey: "sb_publishable_abKPvYax2cqTqzQiNCyYYw__R1fwDuw"
+};
