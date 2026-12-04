@@ -3,7 +3,7 @@
  if(!window.supabase||!cfg.url||!cfg.publishableKey)return;
  const db=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true}});
  const aliases={"Social & communities":"social-communities","Education & learning":"education-learning","Learning library":"education-learning","Currency converter":"currency-exchange","Currency & exchange":"currency-exchange"};
- const special={"Social & communities":"../community/","Learning library":"../learning/","Education & learning":"../learning/","Currency converter":"../currency/","Currency & exchange":"../currency/","Jobs & careers":"../jobs/"};
+ const special={"Social & communities":"../community/","Learning library":"../learning/","Education & learning":"../learning/","Currency converter":"../currency/","Currency & exchange":"../currency/","Jobs & careers":"../jobs/","Shopping & marketplaces":"../marketplace/"};
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  (async()=>{
   const {data:cats,error}=await db.from("service_categories").select("id,name,slug").eq("is_active",true);
