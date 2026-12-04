@@ -28,14 +28,6 @@ on:
       - "virtual-assistant/**"
       - "admin/**"
       - "trading/**"
-      - "community/**"
-      - "jobs/**"
-      - "marketplace/**"
-      - "help-desk/**"
-      - "requests/**"
-      - "service-market/**"
-      - "inbox/**"
-      - "virtual-assistant/**"
       - "supabase/**"
       - ".github/workflows/demo-backend.yml"
   pull_request:
@@ -49,10 +41,21 @@ on:
       - "backend/**"
       - "auth/**"
       - "portal/**"
+      - "account/**"
+      - "services/**"
+      - "provider/**"
+      - "community/**"
+      - "jobs/**"
+      - "marketplace/**"
+      - "help-desk/**"
+      - "requests/**"
+      - "service-market/**"
+      - "inbox/**"
+      - "virtual-assistant/**"
+      - "admin/**"
       - "trading/**"
       - "supabase/**"
       - ".github/workflows/demo-backend.yml"
-
 permissions:
   contents: read
 
