@@ -4,11 +4,11 @@ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matc
 var canvas=document.createElement("canvas");canvas.id="hfx-rain";canvas.setAttribute("aria-hidden","true");
 canvas.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147482000;background:transparent";
 document.body.appendChild(canvas);var ctx=canvas.getContext("2d",{alpha:true});if(!ctx)return;
-var drops=[],particles=[],w=0,h=0,dpr=1,last=0,burstClock=0,noise=[];
+var drops=[],particles=[],rings=[],w=0,h=0,dpr=1,last=0,burstClock=0,noise=[];
 function rand(a,b){return a+Math.random()*(b-a)}
 function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);noise=Array.from({length:Math.ceil(w/12)+3},()=>rand(-1,1));drops=Array.from({length:Math.max(100,Math.min(360,Math.round(w*h/4800)))},()=>({x:rand(0,w),y:rand(-h,h),speed:rand(7,14),drift:rand(-.6,.6),len:rand(8,15),width:rand(3,6),alpha:rand(.25,.55)}))}
 function surface(x,t){var n=x/12,i=Math.floor(n),mix=n-i;var rough=(noise[i]||0)*(1-mix)+(noise[i+1]||0)*mix;return h-Math.min(105,Math.max(62,h*.12))+Math.sin(x*.011+t*1.7)*8+Math.sin(x*.027-t*2.4)*4+Math.sin(x*.004+t*.8)*11+rough*9+Math.sin(x*.065+t*3.1)*2.5}
-function burst(x,t){var y=surface(x,t),count=Math.floor(rand(12,28));for(var i=0;i<count;i++){var angle=rand(-Math.PI*.94,-Math.PI*.06),v=rand(1.5,6.8);particles.push({x:x+rand(-9,9),y:y-rand(0,4),vx:Math.cos(angle)*v,vy:Math.sin(angle)*v-rand(.2,1.4),r:rand(.7,2.4),life:rand(24,54),max:54})}
+function burst(x,t){var y=surface(x,t),count=Math.floor(rand(12,28));rings.push({x:x,y:y,rx:2,ry:1,life:32,max:32});for(var i=0;i<count;i++){var angle=rand(-Math.PI*.94,-Math.PI*.06),v=rand(1.5,6.8);particles.push({x:x+rand(-9,9),y:y-rand(0,4),vx:Math.cos(angle)*v,vy:Math.sin(angle)*v-rand(.2,1.4),r:rand(.7,2.4),life:rand(24,54),max:54})}
 for(var j=0;j<rand(3,8);j++){particles.push({x:x+rand(-18,18),y:y-rand(1,7),vx:rand(-3,3),vy:rand(-4.8,-1.4),r:rand(.4,1.1),life:rand(13,27),max:27})}}
 function drawWater(t,dt){var base=h-Math.min(105,Math.max(62,h*.12));
 /* Soft white water volume: no dark/blue fill and no hard horizontal wall. */
@@ -17,7 +17,7 @@ ctx.beginPath();ctx.moveTo(0,h);for(var x=0;x<=w;x+=3)ctx.lineTo(x,surface(x,t))
 /* Broken, irregular glints and foam fragments—never a continuous crest stroke. */
 for(var k=0;k<Math.ceil(w/9);k++){if(Math.random()>.38)continue;var fx=rand(0,w),fy=surface(fx,t)-rand(0,3);ctx.beginPath();ctx.moveTo(fx,fy);ctx.quadraticCurveTo(fx+rand(2,9),fy-rand(1,5),fx+rand(5,17),fy+rand(-2,2));ctx.strokeStyle="rgba(205,216,222,"+rand(.62,.98)+")";ctx.lineWidth=rand(.6,2.3);ctx.lineCap="round";ctx.stroke()}
 burstClock+=dt;if(burstClock>rand(.32,.95)){burstClock=0;burst(rand(w*.02,w*.98),t)}
-for(var q=particles.length-1;q>=0;q--){var p=particles[q];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.19*dt;p.vx*=.985;p.life-=dt;if(p.life<=0||p.y>h){particles.splice(q,1);continue}
+for(var z=rings.length-1;z>=0;z--){var ring=rings[z];ring.rx+=1.35*dt;ring.ry+=.22*dt;ring.life-=dt;if(ring.life<=0){rings.splice(z,1);continue}ctx.beginPath();ctx.ellipse(ring.x,ring.y+1,ring.rx,ring.ry,0,0,Math.PI*2);ctx.strokeStyle="rgba(255,255,255,"+(.7*ring.life/ring.max)+")";ctx.lineWidth=1.1;ctx.stroke();ctx.beginPath();ctx.ellipse(ring.x,ring.y+2,ring.rx*.72,ring.ry*.75,0,0,Math.PI*2);ctx.strokeStyle="rgba(190,207,216,"+(.45*ring.life/ring.max)+")";ctx.lineWidth=.7;ctx.stroke()}\nfor(var q=particles.length-1;q>=0;q--){var p=particles[q];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.19*dt;p.vx*=.985;p.life-=dt;if(p.life<=0||p.y>h){particles.splice(q,1);continue}
 var a=Math.min(1,p.life/p.max);ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*.65,p.r*1.35,Math.atan2(p.vy,p.vx),0,Math.PI*2);ctx.fillStyle="rgba(210,222,228,"+(.52+.45*a)+")";ctx.fill();ctx.beginPath();ctx.ellipse(p.x-p.r*.18,p.y-p.r*.25,p.r*.16,p.r*.28,0,0,Math.PI*2);ctx.fillStyle="rgba(255,255,255,"+(.82*a)+")";ctx.fill()}}
 function frame(time){if(time-last<24){requestAnimationFrame(frame);return}var dt=Math.min((time-last||16.7)/16.7,2);last=time;ctx.clearRect(0,0,w,h);var t=time/1000;drawWater(t,dt);
 var chart=document.querySelector("#chartWrap,.chartwrap,.chart-wrapper");
