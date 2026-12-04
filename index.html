@@ -257,3 +257,12 @@ body,body>header,body>main,body>main>section,body>main>.quickline,body>footer,
   background-image:none!important;
 }
 </style>
+
+<style id="worldserva-header-final-spacing">
+/* Final header balance override: edge-to-edge layout with independent, evenly anchored regions. */
+header{width:100%!important;}
+header>.wrap.bar{width:100%!important;max-width:none!important;margin:0!important;padding-inline:clamp(16px,3vw,40px)!important;}
+@media(min-width:681px){header>.wrap.bar{display:grid!important;grid-template-columns:minmax(180px,1fr) minmax(0,2fr) minmax(180px,1fr)!important;column-gap:clamp(16px,2vw,30px)!important;}header .brand{grid-column:1;justify-self:start!important;}header .nav{grid-column:2;justify-self:center!important;width:100%;}header .actions{grid-column:3;justify-self:end!important;}}
+@media(max-width:680px){header>.wrap.bar{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;column-gap:clamp(8px,2vw,14px)!important;padding-inline:clamp(12px,3.5vw,22px)!important;}header .menu-toggle{grid-column:1!important;justify-self:start!important;margin:0!important;}header .brand{grid-column:2!important;justify-self:center!important;margin:0!important;}header .actions{grid-column:3!important;justify-self:end!important;margin:0!important;}header .nav{display:none!important;}}
+@media(max-width:360px){header>.wrap.bar{padding-inline:10px!important;column-gap:4px!important;}header .brand{font-size:12px!important;gap:4px!important;}header .brand-globe{width:22px!important;height:22px!important;flex-basis:22px!important;}header .actions .btn.green{padding-inline:7px!important;font-size:9px!important;}}
+</style>
