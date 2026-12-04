@@ -12,6 +12,14 @@
   render("providers",queue.providerApplications||[],"provider");
   render("listings",queue.serviceSubmissions||[],"listing");
   await loadEnquiries();
+  await loadJobs();
+ }
+ async function loadJobs(){
+  const {data,error}=await db.rpc("worldserva_admin_job_queue");
+  if(error){$("jobs").textContent="Could not load job submissions: "+error.message;return;}
+  const items=data||[];if(!items.length){$("jobs").innerHTML='<div class="empty">No job vacancies awaiting review.</div>';return;}
+  $("jobs").innerHTML=items.map(x=>'<article class="item"><h3>'+esc(x.title)+' · '+esc(x.company_name)+'</h3><p>'+esc(x.description)+'</p><p>'+esc(x.location_text)+' · '+esc(x.work_mode)+' · '+esc(x.employment_type)+' · '+esc(new Date(x.created_at).toLocaleString())+'</p><div class="actions"><button class="job-review" data-id="'+esc(x.id)+'" data-decision="approve">Approve</button><button class="job-review reject" data-id="'+esc(x.id)+'" data-decision="reject">Reject</button></div></article>').join("");
+  $("jobs").querySelectorAll(".job-review").forEach(b=>b.addEventListener("click",async()=>{b.disabled=true;const {error}=await db.rpc("worldserva_admin_review_job",{p_job_id:b.dataset.id,p_decision:b.dataset.decision});if(error){status(error.message,true);b.disabled=false;return;}status("Job moderation decision saved.");await loadJobs();}));
  }
  async function loadEnquiries(){
   const {data,error}=await db.rpc("worldserva_admin_enquiry_queue");
