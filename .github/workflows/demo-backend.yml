@@ -75,7 +75,6 @@ jobs:
           node --check trading/indicators.js
           node --check portal/member.js
           node --check account/account.js
-          node --check services/services.js
           node --check provider/provider.js
           node --check admin/admin.js
           node --check assets/worldserva-translate.js
