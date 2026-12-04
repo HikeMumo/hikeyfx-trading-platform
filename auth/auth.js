@@ -190,7 +190,8 @@
         const { error } = await client.auth.resend({ type: "signup", email: pendingOtpEmail });
         if (error) throw error;
         otpInput.value = "";
-        setStatus("A new one-time code has been sent to " + pendingOtpEmail + ".", "success");
+        startOtpCountdown();
+        setStatus("A new one-time code has been sent immediately to " + pendingOtpEmail + ".", "success");
       } else {
         const { data, error } = await client.auth.verifyOtp({ email: pendingOtpEmail, token, type: "signup" });
         if (error) throw error;
@@ -266,8 +267,9 @@
           form.hidden = true;
           tabs.hidden = true;
           otpInput.value = "";
+          startOtpCountdown();
           otpInput.focus();
-          setStatus("A one-time verification code has been sent to " + email + ". Enter it below.", "success");
+          setStatus("A one-time verification code has been sent immediately to " + email + ". Enter it below.", "success");
           return;
         }
       } else {
