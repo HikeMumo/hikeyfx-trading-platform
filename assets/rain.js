@@ -6,11 +6,11 @@ canvas.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-even
 document.body.appendChild(canvas);var ctx=canvas.getContext("2d",{alpha:true});if(!ctx)return;
 var drops=[],particles=[],rings=[],w=0,h=0,dpr=1,last=0,burstClock=0,noise=[];
 function rand(a,b){return a+Math.random()*(b-a)}
-function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);noise=Array.from({length:Math.ceil(w/12)+3},()=>rand(-1,1));drops=Array.from({length:Math.max(48,Math.min(95,Math.round(w*h/14500)))},()=>({x:rand(0,w),y:rand(-h,h),speed:rand(1.1,2.1),drift:rand(-.45,.45),len:rand(16,25),width:rand(2.5,4.0),alpha:rand(.62,.82)}))}
-function surface(x,t){var n=x/12,i=Math.floor(n),mix=n-i;var rough=(noise[i]||0)*(1-mix)+(noise[i+1]||0)*mix;return h-Math.min(46,Math.max(28,h*.045))+Math.sin(x*.011-t*1.35)*3.2+Math.sin(x*.027-t*2.1)*1.8+Math.sin(x*.004-t*.65)*4.2+rough*2.4+Math.sin(x*.065-t*3.0)*1.1}
+function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);noise=Array.from({length:Math.ceil(w/12)+3},()=>rand(-1,1));drops=Array.from({length:Math.max(48,Math.min(95,Math.round(w*h/14500)))},()=>({x:rand(0,w),y:rand(-h,h),prevTip:null,speed:rand(1.1,2.1),drift:rand(-.45,.45),len:rand(16,25),width:rand(2.5,4.0),alpha:rand(.62,.82)}))}
+function surface(x,t){var n=x/12,i=Math.floor(n),mix=n-i;var rough=(noise[i]||0)*(1-mix)+(noise[i+1]||0)*mix;return h-Math.min(12,Math.max(8,h*.012))+Math.sin(x*.011-t*1.35)*2.1+Math.sin(x*.027-t*2.1)*1.15+Math.sin(x*.004-t*.65)*2.5+rough*1.5+Math.sin(x*.065-t*3.0)*.7}
 function burst(x,t){var y=surface(x,t),count=Math.floor(rand(5,12));rings.push({x:x,y:y,rx:2,ry:1,life:32,max:32});for(var i=0;i<count;i++){var angle=rand(-Math.PI*.94,-Math.PI*.06),v=rand(.8,3.6);particles.push({x:x+rand(-9,9),y:y-rand(0,4),vx:Math.cos(angle)*v,vy:Math.sin(angle)*v-rand(.2,1.4),r:rand(.7,2.4),life:rand(24,54),max:54})}
 for(var j=0;j<rand(1,4);j++){particles.push({x:x+rand(-18,18),y:y-rand(1,7),vx:rand(-1.6,1.6),vy:rand(-2.8,-.8),r:rand(.4,1.1),life:rand(13,27),max:27})}}
-function drawWater(t,dt){var base=h-Math.min(46,Math.max(28,h*.045));
+function drawWater(t,dt){var base=h-Math.min(12,Math.max(8,h*.012));
 /* Soft white water volume: no dark/blue fill and no hard horizontal wall. */
 var g=ctx.createLinearGradient(0,base-18,0,h);g.addColorStop(0,"rgba(174,207,224,.72)");g.addColorStop(.35,"rgba(195,220,232,.68)");g.addColorStop(1,"rgba(220,237,245,.76)");
 ctx.beginPath();ctx.moveTo(0,h);for(var x=0;x<=w;x+=3)ctx.lineTo(x,surface(x,t));ctx.lineTo(w,h);ctx.closePath();ctx.fillStyle=g;ctx.fill();
@@ -25,7 +25,7 @@ var a=Math.min(1,p.life/p.max);ctx.beginPath();ctx.ellipse(p.x,p.y,p.r*.65,p.r*1
 function frame(time){if(time-last<24){requestAnimationFrame(frame);return}var dt=Math.min((time-last||16.7)/16.7,2);last=time;ctx.clearRect(0,0,w,h);var t=time/1000;drawWater(t,dt);
 var chart=document.querySelector("#chartWrap,.chartwrap,.chart-wrapper");
 var rect=chart?chart.getBoundingClientRect():null;
-for(var i=0;i<drops.length;i++){var d=drops[i];d.x+=d.drift*dt;d.y+=d.speed*dt;if(d.y-d.len>h){d.x=rand(0,w);d.y=rand(-50,-10);continue}
+for(var i=0;i<drops.length;i++){var d=drops[i];d.x+=d.drift*dt;d.y+=d.speed*dt;var tip=d.y+d.len*.52,waterY=surface(d.x,t);if(d.prevTip!==null&&d.prevTip<waterY&&tip>=waterY){burst(d.x,t);d.x=rand(0,w);d.y=rand(-50,-10);d.prevTip=null;continue}d.prevTip=tip;if(d.y-d.len>h){d.x=rand(0,w);d.y=rand(-50,-10);d.prevTip=null;continue}
 if(rect&&d.x>=rect.left-d.width&&d.x<=rect.right+d.width&&d.y+d.len>=rect.top&&d.y-d.len<=rect.bottom)continue;
 var fade=Math.max(.2,Math.min(1,Math.min(d.x,w-d.x,d.y,h-d.y)/90)),a=d.alpha*fade;
 ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.drift*.045);ctx.beginPath();ctx.moveTo(0,-d.len*.52);ctx.bezierCurveTo(d.width*.5,-d.len*.1,d.width*.62,d.len*.2,d.width*.35,d.len*.4);ctx.bezierCurveTo(d.width*.12,d.len*.58,-d.width*.12,d.len*.58,-d.width*.35,d.len*.4);ctx.bezierCurveTo(-d.width*.62,d.len*.2,-d.width*.5,-d.len*.1,0,-d.len*.52);ctx.closePath();ctx.fillStyle="rgba(119,170,201,"+(a*.82)+")";ctx.fill();ctx.strokeStyle="rgba(99,151,183,"+(a*.78)+")";ctx.lineWidth=.65;ctx.stroke();ctx.beginPath();ctx.ellipse(-d.width*.12,-d.len*.12,d.width*.1,d.len*.16,-.3,0,Math.PI*2);ctx.fillStyle="rgba(239,248,255,"+(a*.9)+")";ctx.fill();ctx.restore()}
