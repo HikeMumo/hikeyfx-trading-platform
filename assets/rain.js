@@ -2,8 +2,9 @@
 "use strict";
 /* Keep the home-page water effect visible even when device motion preferences are enabled. */
 var canvas=document.createElement("canvas");canvas.id="hfx-rain";canvas.setAttribute("aria-hidden","true");
-canvas.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147482000;background:transparent";
-document.body.appendChild(canvas);var ctx=canvas.getContext("2d",{alpha:true});if(!ctx)return;
+canvas.style.cssText="position:fixed!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;width:100vw!important;height:100vh!important;margin:0!important;transform:none!important;pointer-events:none;z-index:2147482000;background:transparent";
+/* Mount directly under the root element so page/body scrolling cannot carry the water layer. */
+document.documentElement.appendChild(canvas);var ctx=canvas.getContext("2d",{alpha:true});if(!ctx)return;
 var drops=[],particles=[],rings=[],w=0,h=0,dpr=1,last=0,burstClock=0,noise=[];
 function rand(a,b){return a+Math.random()*(b-a)}
 function resize(){w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);noise=Array.from({length:Math.ceil(w/12)+3},()=>rand(-1,1));drops=Array.from({length:Math.max(48,Math.min(95,Math.round(w*h/14500)))},()=>({x:rand(0,w),y:rand(-h,h),prevTip:null,speed:rand(1.1,2.1),drift:rand(-.45,.45),len:rand(16,25),width:rand(2.5,4.0),alpha:rand(.62,.82)}))}
