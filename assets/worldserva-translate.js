@@ -26,7 +26,7 @@
   var cacheKey = 'worldserva_mt_cache_v2_' + lang, cache = {};
   try { cache = JSON.parse(localStorage.getItem(cacheKey) || '{}') || {}; } catch (_) { cache = {}; }
   var target = ({'zh-CN':'zh','zh-TW':'zt','tl':'tl'}[lang] || lang);
-  var queue = [], seen = new Set(), active = 0, completed = 0, failed = 0, total = 0;
+  var queue = [], seen = new Set(), pendingByKey = new Map(), active = 0, completed = 0, failed = 0, total = 0;
   var originals = new WeakMap();
   function save() { try { localStorage.setItem(cacheKey, JSON.stringify(cache)); } catch (_) {} }
   function apply(node, original) {
@@ -40,14 +40,15 @@
     if (!node || node.nodeType !== 3) return;
     var el = node.parentElement, original = node.nodeValue;
     if (!el || !original || original.trim().length < 2 ||
-        el.closest('script,style,noscript,textarea,code,pre,[contenteditable="true"],#worldserva-translation-status')) return;
+        el.closest('script,style,noscript,textarea,code,pre,[contenteditable="true"],#worldserva-translation-status,.ws-ai-message')) return;
     if (originals.has(node)) original = originals.get(node);
     if (cache[original]) { apply(node, original); return; }
-    if (seen.has(original)) return;
-    seen.add(original); queue.push({node:node, original:original});
+    if (pendingByKey.has(original)) { pendingByKey.get(original).nodes.push(node); return; }
+    var item = {nodes:[node], original:original, key:original};
+    seen.add(original); pendingByKey.set(original, item); queue.push(item);
   }
   function addAttribute(el, attr) {
-    if (!el || el.closest('#worldserva-translation-status')) return;
+    if (!el || el.closest('#worldserva-translation-status,.ws-ai-message')) return;
     var original = attr === 'textContent' ? el.textContent : el.getAttribute(attr);
     if (!original || original.trim().length < 2) return;
     var key = attr + ':' + original;
@@ -61,15 +62,16 @@
     if (root.nodeType !== 1 && root !== document) return;
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) addTextNode(walker.currentNode);
-    if (root.querySelectorAll) root.querySelectorAll('input[placeholder],textarea[placeholder],input[aria-label],button[aria-label],a[aria-label],img[alt],title').forEach(function(el) {
-      ['placeholder','aria-label','alt'].forEach(function(a) { if (el.hasAttribute(a)) addAttribute(el,a); });
+    if (root.querySelectorAll) root.querySelectorAll('input[placeholder],textarea[placeholder],input[aria-label],button[aria-label],a[aria-label],img[alt],[title],title').forEach(function(el) {
+      ['placeholder','aria-label','alt','title'].forEach(function(a) { if (el.hasAttribute(a)) addAttribute(el,a); });
       if (el.tagName === 'TITLE' && el.textContent.trim().length > 1) addAttribute(el,'textContent');
     });
   }
   function store(item, translated) {
     if (!translated || typeof translated !== 'string' || translated.trim() === item.original.trim()) return false;
     cache[item.key || item.original] = translated.trim();
-    if (item.node) { originals.set(item.node, item.original); item.node.nodeValue = translated; }
+    if (item.nodes) item.nodes.forEach(function(node) { originals.set(node, item.original); node.nodeValue = translated; });
+    else if (item.node) { originals.set(item.node, item.original); item.node.nodeValue = translated; }
     else if (item.attr === 'textContent') item.el.textContent = translated;
     else item.el.setAttribute(item.attr, translated);
     return true;
@@ -115,6 +117,7 @@
       });
     }
   }
+  scan(document.head);
   scan(document.body);
   total = queue.length;
   if (!total) { status.textContent = 'Language ready'; window.setTimeout(function(){status.remove();},1000); return; }
@@ -132,6 +135,7 @@
     });
     if (queue.length > before) { total += queue.length - before; updateStatus(); pump(); }
   });
+  observer.observe(document.head, {subtree:true, childList:true, characterData:true});
   observer.observe(document.body, {subtree:true, childList:true, characterData:true});
   // Stop observing once the page is closed; no polling or background work.
   window.addEventListener('pagehide', function(){ observer.disconnect(); }, {once:true});
