@@ -53,6 +53,10 @@ test("account access JavaScript parses and routes members to the WORLDSERVA work
   parse(member, "portal/member.js");
   assert.match(auth, /emailRedirectTo: new URL\("\.\.\/portal\//);
   assert.match(auth, /window\.location\.assign\("\.\.\/portal\/"\)/);
+  assert.match(auth, /signedInUser\.email_confirmed_at \|\| signedInUser\.confirmed_at/);
+  assert.match(auth, /Please confirm your email address using the link we sent before signing in/);
+  assert.match(member, /user\.email_confirmed_at \|\| user\.confirmed_at/);
+  assert.match(member, /\.\.\/auth\/\?error=email_not_confirmed/);
   assert.match(auth, /const bootstrapMember = async \(\) => \{\s*const \{ error \} = await client\.rpc\("worldserva_bootstrap_member"\);\s*if \(error\) throw error;\s*\};/);
   assert.doesNotMatch(auth, /hikeyfx_bootstrap_member/);
   assert.match(member, /client\.auth\.getSession\(\)/);
