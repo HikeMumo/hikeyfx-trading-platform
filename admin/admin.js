@@ -11,6 +11,15 @@
   status("Administrator access verified.");
   render("providers",queue.providerApplications||[],"provider");
   render("listings",queue.serviceSubmissions||[],"listing");
+  await loadEnquiries();
+ }
+ async function loadEnquiries(){
+  const {data,error}=await db.rpc("worldserva_admin_enquiry_queue");
+  if(error){$("enquiries").textContent="Could not load customer enquiries: "+error.message;return;}
+  const items=data||[];
+  if(!items.length){$("enquiries").innerHTML='<div class="empty">No customer enquiries yet.</div>';return;}
+  $("enquiries").innerHTML=items.map(x=>'<article class="item"><h3>'+esc(x.category_name)+' · '+esc(x.status)+'</h3><p>'+esc(x.request_message)+'</p><p>Customer: '+esc(x.customer_user_id)+' · Location: '+esc(x.location_text||"Not specified")+' · '+esc(new Date(x.created_at).toLocaleString())+'</p><label>Operations note <input class="ops-note" maxlength="1500" value="'+esc(x.operations_note||"")+'" style="width:100%;padding:8px 0;border:0;border-bottom:1px solid #888"></label><div class="actions"><button class="enquiry-update" data-id="'+esc(x.id)+'" data-status="reviewing">Mark reviewing</button><button class="enquiry-update" data-id="'+esc(x.id)+'" data-status="referred">Mark referred</button><button class="enquiry-update" data-id="'+esc(x.id)+'" data-status="closed">Close</button></div></article>').join("");
+  $("enquiries").querySelectorAll(".enquiry-update").forEach(b=>b.addEventListener("click",async()=>{b.disabled=true;const note=b.closest(".item").querySelector(".ops-note").value;const {error}=await db.rpc("worldserva_admin_update_enquiry",{p_enquiry_id:b.dataset.id,p_status:b.dataset.status,p_note:note});if(error){status(error.message,true);b.disabled=false;return;}status("Enquiry updated.");await loadEnquiries();}));
  }
  function render(target,items,type){
   if(!items.length){$(target).innerHTML='<div class="empty">No submissions awaiting review.</div>';return;}
