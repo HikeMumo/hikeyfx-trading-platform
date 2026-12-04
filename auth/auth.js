@@ -182,7 +182,7 @@
   const verifyEmailOtp = async (resend = false) => {
     const token = otpInput.value.trim();
     if (!pendingOtpEmail) { setStatus("Please create your account again to request a verification code.", "error"); return; }
-    if (!resend && !/^\\d{6}$/.test(token)) { otpInput.focus(); setStatus("Enter the 6-digit code from your email.", "error"); return; }
+    if (!resend && !/^\d{6}$/.test(token)) { otpInput.focus(); setStatus("Enter the 6-digit code from your email.", "error"); return; }
     verifyOtpButton.disabled = true; resendOtpButton.disabled = true;
     setStatus(resend ? "Sending a new verification code…" : "Verifying your email code…");
     try {
