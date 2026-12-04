@@ -198,7 +198,7 @@
         if (!data.session) throw new Error("Email verified, but sign-in session was not created. Please sign in.");
         await bootstrapMember();
         setStatus("Email verified. Opening your WORLDSERVA workspace…", "success");
-        window.location.assign("../portal/");
+        window.location.assign("../community/");
       }
     } catch (error) { setStatus(friendlyError(error), "error"); }
     finally { verifyOtpButton.disabled = false; resendOtpButton.disabled = false; }
@@ -256,7 +256,7 @@
           password,
           options: {
             data: { display_name: displayName },
-            emailRedirectTo: "https://worldwide-serva.onrender.com/portal/"
+            emailRedirectTo: "https://worldwide-serva.onrender.com/community/"
           }
         });
         if (error) throw error;
@@ -291,7 +291,7 @@
 
       await bootstrapMember();
       setStatus("Signed in successfully. Opening your workspace…", "success");
-      window.location.assign("../portal/");
+      window.location.assign("../community/");
     } catch (error) {
       setStatus(friendlyError(error), "error");
     } finally {
@@ -304,7 +304,7 @@
     if (error || !data.session || isRecoveryLink || mode === "signup" || queryParams.get("mode") === "signup") return;
     try {
       await bootstrapMember();
-      window.location.assign("../portal/");
+      window.location.assign("../community/");
     } catch (setupError) {
       setStatus(setupError.message, "error");
     }
