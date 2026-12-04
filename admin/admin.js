@@ -13,6 +13,13 @@
   render("listings",queue.serviceSubmissions||[],"listing");
   await loadEnquiries();
   await loadJobs();
+  await loadProducts();
+ }
+ async function loadProducts(){
+  const {data,error}=await db.rpc("worldserva_admin_product_queue");if(error){$("products").textContent="Could not load product submissions: "+error.message;return;}
+  const items=data||[];if(!items.length){$("products").innerHTML='<div class="empty">No products awaiting review.</div>';return;}
+  $("products").innerHTML=items.map(x=>'<article class="item"><h3>'+esc(x.title)+'</h3><p>'+esc(x.description)+'</p><p>'+esc(x.product_type)+' · '+esc(x.condition)+' · '+esc(x.currency)+' '+esc(x.price_amount)+' · '+esc(x.location_text)+'</p><div class="actions"><button class="product-review" data-id="'+esc(x.id)+'" data-decision="approve">Approve</button><button class="product-review reject" data-id="'+esc(x.id)+'" data-decision="reject">Reject</button></div></article>').join("");
+  $("products").querySelectorAll(".product-review").forEach(b=>b.addEventListener("click",async()=>{b.disabled=true;const {error}=await db.rpc("worldserva_admin_review_product",{p_product_id:b.dataset.id,p_decision:b.dataset.decision});if(error){status(error.message,true);b.disabled=false;return;}status("Product moderation decision saved.");await loadProducts();}));
  }
  async function loadJobs(){
   const {data,error}=await db.rpc("worldserva_admin_job_queue");
