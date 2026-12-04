@@ -10,6 +10,8 @@ const parse = (source, name) => assert.doesNotThrow(() => new vm.Script(source, 
 test("WORLDSERVA public homepage exposes account access and six service categories", async () => {
   const html = await read("index.html");
   assert.match(html, /WORLDSERVA/);
+  assert.match(html, /id="homeSearch"/);
+  assert.match(html, /action="\.\/services\/" method="get"/);
   assert.match(html, /href="\.\/auth\/"/);
   assert.match(html, /href="\.\/auth\/\?mode=signup"/);
   assert.equal((html.match(/class="category"/g) || []).length, 6);
@@ -152,6 +154,7 @@ test("public services marketplace loads only published listings and filters them
   assert.match(html, /data-group="business"/);
   assert.match(js, /\.eq\("status","published"\)/);
   assert.match(js, /group_key/);
+  assert.match(js, /new URLSearchParams\(window\.location\.search\)/);
   parse(js, "services/services.js");
 });
 test("public homepage links directly to the published services marketplace", async () => {
