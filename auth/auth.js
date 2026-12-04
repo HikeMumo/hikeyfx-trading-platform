@@ -24,7 +24,10 @@
   const otpInput = $("emailOtp");
   const verifyOtpButton = $("verifyOtpButton");
   const resendOtpButton = $("resendOtpButton");
+  const otpCountdown = $("otpCountdown");
   let pendingOtpEmail = "";
+  let otpExpiresAt = 0;
+  let otpCountdownInterval = null;
 
   let mode = "login";
   let client = null;
@@ -156,6 +159,25 @@
   const isRecoveryLink = hashParams.get("type") === "recovery" || queryParams.get("type") === "recovery";
   if (isRecoveryLink) setMode("recovery");
   else if (queryParams.get("mode") === "signup") setMode("signup");
+
+  const startOtpCountdown = () => {
+    otpExpiresAt = Date.now() + 60_000;
+    resendOtpButton.disabled = true;
+    if (otpCountdownInterval) clearInterval(otpCountdownInterval);
+    const updateCountdown = () => {
+      const remaining = Math.max(0, otpExpiresAt - Date.now());
+      const seconds = Math.ceil(remaining / 1000);
+      const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
+      const ss = String(seconds % 60).padStart(2, "0");
+      otpCountdown.textContent = remaining > 0 ? "OTP expires in " + mm + ":" + ss : "OTP expired. Request a new code.";
+      otpCountdown.dataset.expired = String(remaining <= 0);
+      resendOtpButton.disabled = remaining > 0;
+      resendOtpButton.textContent = remaining > 0 ? "Resend code (" + ss + "s)" : "Resend code";
+      if (remaining <= 0 && otpCountdownInterval) { clearInterval(otpCountdownInterval); otpCountdownInterval = null; }
+    };
+    updateCountdown();
+    otpCountdownInterval = setInterval(updateCountdown, 250);
+  };
 
   const verifyEmailOtp = async (resend = false) => {
     const token = otpInput.value.trim();
