@@ -12,6 +12,7 @@
   var endpoints = Array.isArray(window.WORLDSERVA_TRANSLATION_ENDPOINTS) && window.WORLDSERVA_TRANSLATION_ENDPOINTS.length
     ? window.WORLDSERVA_TRANSLATION_ENDPOINTS
     : [
+        'https://worldwideserva.onrender.com/api/v1/worldserva/translate',
         'https://translate.argosopentech.com/translate',
         'https://libretranslate.de/translate',
         'https://translate.terraprint.co/translate'
