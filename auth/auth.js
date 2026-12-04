@@ -240,7 +240,8 @@
   });
 
   client.auth.getSession().then(async ({ data, error }) => {
-    if (error || !data.session || isRecoveryLink) return;
+    // Do not auto-route an existing session away from the Create account tab; sign-up must never sign out or mimic deletion.
+    if (error || !data.session || isRecoveryLink || mode === "signup" || queryParams.get("mode") === "signup") return;
     try {
       await bootstrapMember();
       window.location.assign("../portal/");
