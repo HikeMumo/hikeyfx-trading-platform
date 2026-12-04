@@ -28,7 +28,7 @@
     .password-wrap{position:relative}
     .password-wrap input{padding-right:50px}
     .password-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;border:0;background:#fff;color:#444;cursor:pointer}
-    .password-toggle{color:#16834a;font-size:10px;font-weight:850;letter-spacing:.5px}
+    .password-toggle{color:#16834a}.password-eye{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
     .forgot{display:block;margin:11px 0 0 auto;padding:0;border:0;background:#fff;color:#555;font:inherit;font-size:11px;text-decoration:underline;cursor:pointer}\n    .forgot:hover{color:var(--green)}\n    .submit{width:100%;min-height:48px;margin-top:22px;padding:12px 16px;background:#111;color:#fff;border:1px solid #111;border-radius:3px;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
     .submit:hover:not(:disabled){background:#303030}
     .submit:disabled{opacity:.55;cursor:wait}
@@ -84,7 +84,7 @@ a:hover{color:var(--green,#16834a)}
         <div class="password-wrap">
           <input id="password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="At least 8 characters">
           <button class="password-toggle" id="passwordToggle" type="button" aria-label="Show password" aria-pressed="false">
-            SHOW
+            <svg class="password-eye" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
         <button class="forgot" id="forgotPassword" type="button">Forgot password?</button>
