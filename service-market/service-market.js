@@ -19,7 +19,7 @@ async function load(){
  categories.forEach(x=>categoryById.set(x.id,x));
  models.forEach(x=>{if(!modelByCategory.has(x.category_id))modelByCategory.set(x.category_id,[]);modelByCategory.get(x.category_id).push(x)});
  packages.forEach(x=>{if(!packageByService.has(x.service_id))packageByService.set(x.service_id,[]);packageByService.get(x.service_id).push(x)});digitalProducts.forEach(x=>productByService.set(x.service_id,x));
- const select=$("category"),initial=new URLSearchParams(location.search).get("category");
+ const params=new URLSearchParams(location.search);const select=$("category"),initial=params.get("category"),seed=params.get("q");if(seed)$("search").value=seed;
  select.innerHTML='<option value="">All categories</option>'+categories.map(x=>'<option value="'+esc(x.slug)+'">'+esc(x.name)+'</option>').join("");
  if(initial&&categories.some(x=>x.slug===initial))select.value=initial;
  render();
