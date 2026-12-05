@@ -215,3 +215,12 @@ html,body{overflow:hidden!important;touch-action:auto!important}
 .feed#feed>.post{display:block!important;position:relative!important;height:calc(100dvh - 170px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;min-height:calc(100dvh - 170px - env(safe-area-inset-top) - env(safe-area-inset-bottom))!important;max-height:none!important;width:100%!important;flex:none!important;overflow:hidden!important;scroll-snap-align:none!important;scroll-snap-stop:normal!important;margin:0!important}
 .feed#feed>.post .media{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important}
 </style>
+
+<style id="worldserva-scroll-viewport-final">
+/* Mobile feed stack: each item matches the actual scroll viewport; allow swipe on media and text. */
+.feed#feed{display:block!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;overscroll-behavior-y:contain!important;scroll-snap-type:none!important}
+.feed#feed>.post{height:100%!important;min-height:100%!important;max-height:none!important;flex:none!important;touch-action:pan-y!important;scroll-snap-align:none!important;scroll-snap-stop:normal!important}
+.feed#feed>.post .media{touch-action:pan-y!important;pointer-events:auto!important}
+.feed#feed>.post .caption-panel{touch-action:pan-y!important}
+.feed#feed>.post .caption{touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important}
+</style>
