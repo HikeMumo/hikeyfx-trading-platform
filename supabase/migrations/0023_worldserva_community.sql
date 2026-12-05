@@ -28,6 +28,8 @@ alter table public.community_likes enable row level security;
 revoke all on public.community_posts,public.community_comments,public.community_likes from public,anon,authenticated;
 grant select on public.community_posts,public.community_comments,public.community_likes to anon,authenticated;
 grant insert(author_id,body,visibility) on public.community_posts to authenticated;
+-- Frontend posts include optional media metadata; table-level INSERT is needed for these columns.
+grant insert on public.community_posts to authenticated;
 grant update(body,updated_at) on public.community_posts to authenticated;
 grant delete on public.community_posts to authenticated;
 grant insert(post_id,author_id,body) on public.community_comments to authenticated;
