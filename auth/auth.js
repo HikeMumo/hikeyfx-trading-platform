@@ -16,6 +16,8 @@
   const passwordInput = $("password");
   const passwordToggle = $("passwordToggle");
   const confirmPasswordToggle = $("confirmPasswordToggle");
+  const termsField = $("termsField");
+  const termsAccepted = $("termsAccepted");
   const forgotPassword = $("forgotPassword");
   const heading = $("heading");
   const intro = $("intro");
@@ -56,6 +58,8 @@
 
     nameField.hidden = !signup;
     confirmField.hidden = !(signup || recovery);
+    termsField.hidden = !signup;
+    termsAccepted.required = signup;
     forgotPassword.hidden = !login;
     displayNameInput.required = signup;
     confirmPasswordInput.required = signup || recovery;
@@ -167,7 +171,7 @@
   else if (queryParams.get("mode") === "signup") setMode("signup");
 
   const startOtpCountdown = () => {
-    otpExpiresAt = Date.now() + 60_000;
+    otpExpiresAt = Date.now() + 5 * 60_000;
     resendOtpButton.disabled = true;
     if (otpCountdownInterval) clearInterval(otpCountdownInterval);
     const updateCountdown = () => {
@@ -229,6 +233,11 @@
     if (password.length < 8) {
       passwordInput.focus();
       setStatus("Your password must contain at least 8 characters.", "error");
+      return;
+    }
+    if (mode === "signup" && !termsAccepted.checked) {
+      termsAccepted.focus();
+      setStatus("Please agree to the Terms of Service and Privacy Policy to create an account.", "error");
       return;
     }
     if (mode === "signup" && !displayName) {
