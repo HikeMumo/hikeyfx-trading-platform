@@ -32,7 +32,7 @@
   async function load(){
  const {data:pdata,error:perror}=await db.from("community_posts").select("id,author_id,body,media_url,media_type,post_kind,created_at,category_slug,category_tags").eq("visibility","public").in("post_kind",["post","story"]).order("created_at",{ascending:false}).range(0,23);
  if(perror){$("feed").innerHTML='<div class="empty">Could not load feed: '+esc(perror.message)+'</div>';return;}
- posts=pdata||[];try{sessionStorage.setItem('worldserva-community-feed-cache-v1',JSON.stringify(posts));}catch(e){}historyOffset=posts.length;historyHasMore=posts.length===24;ads=[];
+ const freshPage=pdata||[];const freshIds=new Set(freshPage.map(p=>p.id));const retained=posts.filter(p=>!freshIds.has(p.id));posts=[...freshPage,...retained].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));try{sessionStorage.setItem('worldserva-community-feed-cache-v1',JSON.stringify(posts));}catch(e){}historyOffset=freshPage.length;historyHasMore=freshPage.length===24;ads=[];
  render();
  db.from("community_ads").select("id,title,body,media_url,target_url,advertiser").eq("active",true).limit(4).then(({data})=>{ads=data||[];render();}).catch(e=>console.warn("Ads could not load",e));
  const ids=posts.map(x=>x.id),authors=[...new Set(posts.map(x=>x.author_id))],tasks=[];
