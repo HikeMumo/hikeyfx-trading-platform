@@ -36,7 +36,7 @@
 <script src="../assets/worldserva-ai-config.js"></script><script>
 const messages=document.getElementById('messages'),input=document.getElementById('prompt');
 const STORE='worldserva_va_v1', PREFS='worldserva_va_prefs_v1';
-const welcome='Hello! I’m the WORLDSERVA AI assistant. I can help you navigate Classes, Spotlight, Alliance and Favourites, explain features, and manage your account.\\nWhat would you like help with?';
+const welcome='Hello! I’m the WORLDSERVA AI assistant. I can help you navigate the platform, find services in our categories, or help you create a post in the community feed.\\nWhat would you like help with?';
 let thread=[], archive=[];
 function addBubble(text,who='user',save=true){const b=document.createElement('div');b.className='bubble '+who;b.textContent=text;messages.appendChild(b);messages.scrollTop=messages.scrollHeight;if(save)thread.push({text,who});return b}
 function syncThread(){try{localStorage.setItem(STORE,JSON.stringify(archive.slice(-20)))}catch(e){}}
