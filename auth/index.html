@@ -124,13 +124,14 @@ svg text,svg tspan,pre,code,kbd,samp{
             </button>
           </div>
         </div>
+<div id="termsField" hidden style="margin-top:16px;display:flex;align-items:flex-start;gap:8px"><input id="termsAccepted" name="termsAccepted" type="checkbox" required style="width:16px;min-height:16px;margin:3px 0;flex:0 0 16px;border:1px solid #111!important"><label for="termsAccepted" style="margin:0;font-size:12px;line-height:1.5;font-weight:400">I agree to the Terms of Service and Privacy Policy.</label></div>
         <button class="submit" id="submitButton" type="submit">Sign in</button>
       </form>
       <section id="otpVerification" hidden aria-label="Email OTP verification" style="margin-top:16px">
         <label for="emailOtp">Email verification code</label>
         <input id="emailOtp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Enter 6-digit code" aria-describedby="otpHelp">
         <p id="otpHelp" class="sub" style="font-size:12px;margin:8px 0">Enter the one-time code sent to your email.</p>
-        <p id="otpCountdown" role="timer" aria-live="polite" style="font-size:13px;font-weight:700;margin:8px 0;color:#b42323">OTP expires in 01:00</p>
+        <p id="otpCountdown" role="timer" aria-live="polite" style="font-size:13px;font-weight:700;margin:8px 0;color:#b42323">OTP expires in 05:00</p>
         <button class="submit" id="verifyOtpButton" type="button">Verify code</button>
         <button class="forgot" id="resendOtpButton" type="button" style="margin-top:12px">Resend code</button>
       </section>
